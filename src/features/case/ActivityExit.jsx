@@ -1,14 +1,15 @@
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import {activityRequirements,activityTasks,editActivity,EXIT_OUTCOMES,exitEvidence,exitFileKey,saveExitRecord,reopenExit} from './activityExit.js';
 import {dateKey} from '../calendar/calendarModel.js';
 import {documentTitle} from '../documents/documentLabels.js';
 import {fileStore} from '../documents/fileStore.js';
 import {validateFile} from '../documents/documentModel.js';
-export default function ActivityExit({record,onChange}){
+export default function ActivityExit({record,onChange,openExitRequest,onExitRequestHandled}){
  const [panel,setPanel]=useState(null),[draft,setDraft]=useState({}),[index,setIndex]=useState(null),[error,setError]=useState(''),[all,setAll]=useState(false),[busy,setBusy]=useState(false);
  const openActivity=(activity=null,i=null)=>{setIndex(i);setDraft(activity?{...activity}:{type:'Job Searching',date:dateKey(),note:''});setError('');setPanel('Activity')};
  const run=fn=>{try{const next=fn(record);onChange(()=>next);setError('');setPanel(null)}catch(e){setError(e.message)}};
  const openExit=()=>{setDraft({...record.exitDraft||record.exit||{date:'',outcome:'Job Found',note:''},evidenceConfirmed:false});setError('');setPanel('Exit')};
+ useEffect(()=>{if(openExitRequest){openExit();onExitRequestHandled?.()}},[openExitRequest]);
  const input=(key,label,type='text')=><label className="input">{label}<input type={type} value={draft[key]||''} onChange={e=>setDraft(d=>({...d,[key]:e.target.value}))}/></label>;
  const evidence=exitEvidence(record),tasks=activityTasks(record),missing=activityRequirements(record);
  const upload=async file=>{if(!file)return;let key,committed=false;setBusy(true);setError('');try{validateFile(file);key=crypto.randomUUID();await fileStore('put',key,file);const entry={id:key,blobKey:key,name:file.name,title:'Exit evidence',kind:'Other Documents',uploadedAt:new Date().toISOString(),mime:file.type,size:file.size};onChange(c=>({...c,attachments:[...(c.attachments||[]),entry]}));committed=true;setDraft(d=>({...d,evidenceRef:key,evidenceConfirmed:false}));}catch(e){if(key&&!committed)await fileStore('delete',key).catch(()=>{});setError(e.message)}finally{setBusy(false)}};

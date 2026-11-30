@@ -1,3 +1,5 @@
+import MyTasks from './MyTasks.jsx';
+import {exportAge} from './homeTasks.js';
 import React,{useMemo,useState} from 'react';
 import {enrolledCases,dueFollowupCases} from '../../caseWorkflow.js';
 import {calendarTasks,dateKey,listAppointments} from '../calendar/calendarModel.js';
@@ -6,11 +8,10 @@ import './home.css';
 const formatDay=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
 const daysSince=iso=>{if(!iso)return '—';const start=new Date(iso+'T12:00:00');const now=new Date();now.setHours(12,0,0,0);return Math.max(0,Math.round((now-start)/86400000))+' days';};
 const searchText=c=>([c.name,c.id,c.phone,...(c.cases||[]).map(r=>r.applicationNumber)].join(' ')).toLowerCase();
-export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFollowup,onSearch,onAddClient,onReady,onExited,onEnrolled,onFollowups,onCalendar,onOpenAppointment,homeSettings,onCustomize}){
+export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFollowup,onSearch,onAddClient,onReady,onExited,onEnrolled,onFollowups,onCalendar,onOpenAppointment,onActivity,onExit,homeSettings,onCustomize}){
  const [search,setSearch]=useState('');
  const [focus,setFocus]=useState(false);
  const homepageAppointments=listAppointments(clients).filter(a=>!a.completed&&a.date>=dateKey());
- const homepageTodos=calendarTasks(clients).filter(t=>t.dueDate?t.dueDate<=dateKey():!t.date||t.date<=dateKey());
  const suggestions=useMemo(()=>search.trim()?clients.filter(c=>searchText(c).includes(search.trim().toLowerCase())).slice(0,6):[],[clients,search]);
  const [allProcessing,setAllProcessing]=useState(false);
  const processing=clients.flatMap(client=>(client.cases||[]).filter(record=>record.exportedAt&&!record.enrolled).map(record=>({client,record})));
@@ -37,15 +38,9 @@ export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFol
     {!homepageAppointments.length&&<p className="home-empty">No upcoming appointments.</p>}
    </section>
    </React.Fragment>,
-   todo:<React.Fragment>
-   <section className="home-panel">
-    <div className="home-panelhead"><h3>☑ &nbsp; To-do ({homepageTodos.length})</h3><button onClick={onCalendar}>View All &nbsp; ›</button></div>
-    {homepageTodos.slice(0,5).map(task=><div className="home-task" key={task.clientId+task.id+task.taskKey}><span>{task.name} · {task.label}</span><button title={'Open '+task.label} onClick={()=>onOpenCase(task.record,task.clientId)} type="button">Open case</button></div>)}
-    {!homepageTodos.length&&<p className="home-empty">No case tasks due.</p>}
-   </section>
-   </React.Fragment>,
+   todo:<MyTasks clients={clients} onCalendar={onCalendar} onOpenCase={onOpenCase} onOpenFollowup={onOpenFollowup} onActivity={onActivity} onExit={onExit}/>,
    enrolled:<React.Fragment>
-  <section className="home-panel"><div className="home-panelhead"><h3>In Process ({processing.length})</h3>{processing.length>5&&<button onClick={()=>setAllProcessing(v=>!v)}>{allProcessing?'Show less':'View all'}</button>}</div>{processing.length?processing.slice(0,allProcessing?undefined:5).map(({client,record})=><div className="home-task" key={record.id}><span>{client.name} · {record.form} · {record.program||'—'}</span><button onClick={()=>onOpenCase(record,client.id)}>Add Application Number</button></div>):<p className="home-empty">Exported applications waiting for an application number appear here.</p>}</section>
+  <section className="home-panel"><div className="home-panelhead"><h3>In Process ({processing.length})</h3>{processing.length>5&&<button onClick={()=>setAllProcessing(v=>!v)}>{allProcessing?'Show less':'View all'}</button>}</div>{processing.length?processing.slice(0,allProcessing?undefined:5).map(({client,record})=><div className="home-task" key={record.id}><span>{client.name} · {record.form} · {record.program||'—'} · {exportAge(record.exportedAt)===null?'Export date unavailable':`${exportAge(record.exportedAt)} days since export`}</span><button onClick={()=>onOpenCase(record,client.id)}>Add Application Number</button></div>):<p className="home-empty">Exported applications waiting for an application number appear here.</p>}</section>
 
   <section className="home-panel home-enrolled">
    <div className="home-panelhead"><h3>▤ &nbsp; Enrolled (Not Exited) &nbsp; ({enrolled.length})</h3><button onClick={onEnrolled}>View All &nbsp; ›</button></div>

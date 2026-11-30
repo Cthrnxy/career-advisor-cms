@@ -44,3 +44,5 @@
 .home-custom-empty button{border:1px solid #b8c7d4;border-radius:8px;background:#edf2f6;padding:10px 14px;color:#415b70;cursor:pointer}
 @media(max-width:1090px){.home-custom-grid{grid-template-columns:1fr}.home-widget-half,.home-widget-full{grid-column:span 1}}
 @media(max-width:710px){.home-custom-heading{align-items:flex-start;flex-direction:column}}
+
+.my-tasks-filters{display:flex;gap:16px;flex-wrap:wrap;padding:12px 18px}.my-tasks-filters label{display:flex;flex-direction:column;gap:6px;font-size:14px}.my-tasks-filters select{padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:white;color:#1e293b}.my-task-row{align-items:flex-start;gap:12px}.my-task-row p{margin:5px 0;font-size:14px}.my-task-row>div:last-child{display:flex;flex-direction:column;gap:10px}.my-task-row small{font-size:14px}

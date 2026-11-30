@@ -53,3 +53,20 @@ Validation: unit tests, editable PDF field readback, PDF page render inspection 
 - CA-selected next contact dates schedule the round in the calendar. Completing the round clears its planned task; scheduled later rounds do not hide the earliest incomplete one.
 - Due lists retain overdue-first quarter ordering. All required rounds complete the Case automatically. This is local demo state, not an external submission or authenticated audit log.
 - Validation: 59 tests and production build pass. Browser visual/interaction QA remains pending.
+
+## Homepage My Tasks (2026-11-30)
+
+Original reference checked: `DevLance112/Client-Management-System-SHE/casenote_app/workday_ui.py` and `tasks.py`. Original Workday supports Today + overdue, Upcoming, Completed, Selected date and Dismissed/superseded views. Rescheduling is performed in Workday, with automatic scheduling/capacity validation. The demo does not yet implement that original scheduler in full; this change does not claim scheduler parity or change existing Workday scheduling rules.
+
+| Area | Previous demo | Confirmed homepage change |
+| --- | --- | --- |
+| Tasks | Unfiltered To-do, open Case | My Tasks with type and time filters; default overdue + today |
+| Ordering | Calendar task source order | Overdue, today, future, unscheduled; date then client name |
+| Scheduling | My Workday | Retained; no homepage Schedule control |
+| Activity action | Open Case | Complete in homepage dialog; remain on Home |
+| Exit draft | Generic Case link | Continue Exit, first two missing requirements and expandable remainder |
+| In Process | Status list | Adds elapsed days since export, no invented overdue threshold |
+| Repeat contact | Calendar planned date | Retained in calendar only; quarterly obligation remains on Home |
+| Counters | Existing module counts | No new top summary metrics |
+
+Cases remain separate with funding, program and Case identifiers. My Tasks shows five results initially with View all. Empty today state does not force a future view. Checks: 62 tests and production build passed; browser visual QA remains pending.
