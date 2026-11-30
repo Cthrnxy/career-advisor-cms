@@ -3,10 +3,11 @@ import {enrolledCases,dueFollowupCases} from '../../caseWorkflow.js';
 import {dateKey,listAppointments} from '../calendar/calendarModel.js';
 import {normalizeHomeSettings} from '../../homeSettings.js';
 import './home.css';
+import MyTasks from './MyTasks.jsx';
 const formatDay=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
 const daysSince=iso=>{if(!iso)return '—';const start=new Date(iso+'T12:00:00');const now=new Date();now.setHours(12,0,0,0);return Math.max(0,Math.round((now-start)/86400000))+' days';};
 const searchText=c=>([c.name,c.id,c.phone,...(c.cases||[]).map(r=>r.applicationNumber)].join(' ')).toLowerCase();
-export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFollowup,onSearch,onAddClient,onReady,onExited,onEnrolled,onFollowups,onCalendar,onOpenAppointment,homeSettings,onCustomize}){
+export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFollowup,onSearch,onAddClient,onReady,onExited,onEnrolled,onFollowups,onCalendar,onOpenAppointment,homeSettings,onCustomize,onActivity,onExit}){
  const [search,setSearch]=useState('');
  const [focus,setFocus]=useState(false);
  const homepageAppointments=listAppointments(clients).filter(a=>a.date===dateKey());
@@ -17,7 +18,7 @@ export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFol
  const exited=clients.flatMap(c=>(c.cases||[]).filter(r=>Boolean(r.exit?.date))).length;
  const submit=e=>{e.preventDefault();setFocus(false);onSearch(search.trim());};
  const prefs=normalizeHomeSettings(homeSettings);
- const visible=prefs.order.filter(id=>!prefs.hidden.includes(id)&&(id!=='appointments'||homepageAppointments.length>0));
+ const visible=prefs.order.filter(id=>!prefs.hidden.includes(id));
  const cards={
    quickAccess:<div className="home-quick-module">
   <div className="home-heading"><h2>Quick Access</h2></div>
@@ -31,8 +32,10 @@ export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFol
    <section className="home-panel">
     <div className="home-panelhead"><h3>▦ &nbsp; Today’s Appointments ({homepageAppointments.length})</h3><button onClick={onCalendar}>View All &nbsp; ›</button></div>
     {homepageAppointments.map(a=><button className="home-appointment" key={a.id+a.clientId} onClick={()=>onOpenAppointment(a.clientId,a)}><span className="home-time">{a.date} · {a.time||'Time TBD'}</span><strong>{a.name}</strong><span>·</span><span>{a.reason}</span><span className="home-appointment-arrow">›</span></button>)}
+    {!homepageAppointments.length&&<p className="home-empty">No appointments today.</p>}
    </section>
    </React.Fragment>,
+   tasks:<MyTasks clients={clients} onCalendar={onCalendar} onOpenCase={onOpenCase} onOpenFollowup={onOpenFollowup} onActivity={onActivity} onExit={onExit}/>,
    enrolled:<React.Fragment>
 
   <section className="home-panel home-enrolled">
@@ -55,7 +58,7 @@ export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFol
   </section>
    </React.Fragment>
  };
- const isHalf=id=>id==='appointments';
+ const isHalf=id=>['appointments','tasks'].includes(id);
  return <div className={'home-v1 home-custom '+(prefs.density==='compact'?'home-compact':'home-comfortable')}>
   <div className="home-hero">
    <div className="home-greeting"><h1>Good morning, Catherine</h1><p>Find a client or continue today's work.</p></div>

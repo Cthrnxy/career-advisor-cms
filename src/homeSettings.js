@@ -5,6 +5,7 @@
 export const HOME_MODULES=[
   {id:'quickAccess',name:'Quick Access',description:'Add clients, Ready for Enroll, and Exited Cases'},
   {id:'appointments',name:'Appointments',description:'Today’s scheduled client visits'},
+  {id:'tasks',name:'Tasks',description:'Today’s and overdue case tasks'},
   {id:'enrolled',name:'Enrolled (Not Exited)',description:'Cases awaiting Exit (up to five)'},
   {id:'followup',name:'Follow-up',description:'Cases with a follow-up currently due (up to five)'}
 ];
@@ -17,6 +18,10 @@ const IDS=HOME_MODULES.map(module=>module.id);
 export function normalizeHomeSettings(raw){
   const order=Array.isArray(raw?.order)?raw.order.filter(id=>IDS.includes(id)):[];
   const unique=[...new Set(order)];
+  if(unique.length&&!unique.includes('tasks')){
+    const after=unique.indexOf('appointments');
+    if(after>=0)unique.splice(after+1,0,'tasks');
+  }
   const hidden=Array.isArray(raw?.hidden)?[...new Set(raw.hidden.filter(id=>IDS.includes(id)))]:[];
   return {order:[...unique,...IDS.filter(id=>!unique.includes(id))],hidden,density:raw?.density==='compact'?'compact':'comfortable'};
 }
