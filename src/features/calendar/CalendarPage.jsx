@@ -1,39 +1,40 @@
 import React,{useEffect,useState} from 'react';
 import {dateKey,monthDays} from './calendarModel.js';
-import {addDays,asDate,workdayEvents,eventsForDay,filterWorkday,isOverdue,quarterBounds,scheduleProblem,suggestedDate,dayCapacity,taskHistory} from './workdayModel.js';
+import {addDays,asDate,workdayEvents,eventsForDay,filterWorkday,isOverdue} from './workdayModel.js';
 import './calendar.css';
+import EventPreview from './EventPreview.jsx';
 const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const types=['All','Appointment','Activity','Enrollment / Exit','Follow-up'];
 const color=e=>e.type==='Appointment'?'appointment':e.type==='Activity'?'activity':e.type==='Follow-up'?'followup':'enrollment';
 const longDate=day=>asDate(day).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
-export default function CalendarPage({clients,onNew,onOpen,onCase,onSchedule,onActivity,onFollowup}){
+export default function CalendarPage({clients,onNew,onOpen,onCase,onFollowup}){
  const [today,setToday]=useState(dateKey),[selected,setSelected]=useState(dateKey);
  const [month,setMonth]=useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1));
  const [view,setView]=useState('Month'),[scope,setScope]=useState('date'),[status,setStatus]=useState('pending'),[type,setType]=useState('All');
- const [panel,setPanel]=useState(true),[taskKey,setTaskKey]=useState(null),[taskDate,setTaskDate]=useState(''),[notice,setNotice]=useState(''),[error,setError]=useState('');
+ const [panel,setPanel]=useState(false),[preview,setPreview]=useState(null),[notice,setNotice]=useState('');
  const [processing,setProcessing]=useState(null);
- const events=workdayEvents(clients),work=events.filter(e=>e.type!=='Appointment'),task=work.find(t=>t.key===taskKey);
+ const events=workdayEvents(clients),work=events.filter(e=>e.type!=='Appointment');
  useEffect(()=>{const timer=setInterval(()=>setToday(dateKey()),30000);return()=>clearInterval(timer)},[]);
- useEffect(()=>{if(processing){const current=workdayEvents(clients).find(e=>e.key===processing);if(!current||current.completed){setTaskKey(null);setPanel(true);setNotice('Completed. The day’s list has been updated.');setProcessing(null)}}},[clients,processing]);
+ useEffect(()=>{if(processing){const current=workdayEvents(clients).find(e=>e.key===processing);if(!current||current.completed){setPreview(null);setPanel(true);setNotice('Completed. The day’s list has been updated.');setProcessing(null)}}},[clients,processing]);
  const filtered=filterWorkday(events,{status,type,scope,today}),dayEvents=eventsForDay(filterWorkday(events,{status,type}),selected);
- const choose=day=>{setSelected(day);setMonth(new Date(asDate(day).getFullYear(),asDate(day).getMonth(),1));setTaskKey(null);setPanel(true);setError('')};
- const open=e=>{setPanel(true);setError('');if(e.type==='Appointment'){setTaskKey(null);setProcessing(e.key);onOpen(e.clientId,e)}else{setTaskKey(e.key);setTaskDate(e.date||selected)}};
+ const choose=day=>{setSelected(day);setMonth(new Date(asDate(day).getFullYear(),asDate(day).getMonth(),1));setPreview(null);setPanel(true)};
+ const open=(e,event)=>{setPreview({item:e,anchor:event?.currentTarget})};
  const openDay=day=>{choose(day);setScope('date')};
  const move=n=>{if(view==='Week')choose(addDays(selected,n*7));else{const d=new Date(month.getFullYear(),month.getMonth()+n,1);choose(dateKey(d))}};
  const miniDays=monthDays(month),weekStart=addDays(selected,-asDate(selected).getDay());
  const days=view==='Week'?Array.from({length:7},(_,i)=>asDate(addDays(weekStart,i))):miniDays;
  const due=eventsForDay(work.filter(t=>!t.completed),today).length,overdue=work.filter(t=>isOverdue(t,today)).length;
  const monthTitle=month.toLocaleDateString('en-US',{month:'long',year:'numeric'});
- const problem=task?scheduleProblem(clients,task,taskDate):'',suggestion=task&&!task.completed?suggestedDate(clients,task,taskDate):null,bounds=task?quarterBounds(task):null;
- const saveDate=day=>{try{onSchedule(task,day);setTaskKey(null);setPanel(true);setNotice(day?'Task scheduled.':'Task moved to unscheduled.');if(day)choose(day)}catch(e){setError(e.message)}};
- const act=()=>{setProcessing(task.key);if(task.type==='Activity'&&!task.completed)onActivity(task);else if(task.type==='Follow-up')onFollowup(task);else onCase(task.record,task.clientId)};
- const eventButton=(e,detail=false)=><button type="button" className={`calendar-event wd-${color(e)} ${e.completed?'is-complete':''}`} key={e.key} onClick={()=>open(e)} title={`${e.name} · ${e.label}`}><span>{e.type}{e.completed?' · Completed':''}{e.time?' · '+e.time:''}</span><strong>{e.name}</strong><span>{e.label}</span>{detail&&<small>{e.dueDate?'Due: '+e.dueDate+' · ':''}{e.date?'Planned: '+e.date:'Not scheduled'}</small>}</button>;
+ const openDetails=e=>{setPreview(null);if(e.type==='Appointment'){setProcessing(e.key);onOpen(e.clientId,e)}else if(e.type==='Follow-up')onFollowup(e);else onCase(e.record,e.clientId)};
+ const eventButton=(e,detail=false)=><button type="button" className={`calendar-event wd-${color(e)} ${detail?'wd-event-detail':'wd-event-strip'} ${e.completed?'is-complete':''}`} key={e.key} onClick={event=>open(e,event)} title={`${e.time?e.time+' · ':''}${e.label} – ${e.name}`}>
+ {detail?<><span>{e.type}{e.completed?' · Completed':''}{e.time?' · '+e.time:''}</span><strong>{e.name}</strong><span>{e.label}</span><small>{e.dueDate?'Due: '+e.dueDate+' · ':''}{e.date?'Planned: '+e.date:'Not scheduled'}</small></>:<><span className="wd-strip-time">{e.time||''}</span><span className="wd-strip-title">{e.label} – {e.name}</span></>}
+ </button>;
  return <div className="workday"><header className="workday-heading"><div><h1>My Workday</h1><p className="wd-summary">{due} due or planned today · {overdue} overdue · {work.filter(t=>!t.completed).length} open tasks</p></div><button className="btn primary" onClick={()=>onNew(selected)}>+ New Appointment</button></header>
  {notice&&<div className="wd-notice" role="status">{notice}<button aria-label="Dismiss notice" onClick={()=>setNotice('')}>×</button></div>}
  <div className={'workday-layout '+(panel?'wd-with-details':'')}><aside className="workday-sidebar">
  <div className="mini-heading"><button aria-label="Previous mini calendar month" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))}>‹</button><strong>{monthTitle}</strong><button aria-label="Next mini calendar month" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()+1,1))}>›</button></div>
  <div className="mini-calendar">{weekdays.map(d=><small key={d}>{d[0]}</small>)}{miniDays.map(d=><button key={dateKey(d)} className={(dateKey(d)===selected?'selected ':'')+(d.getMonth()!==month.getMonth()?'outside':'')} aria-label={dateKey(d)} onClick={()=>openDay(dateKey(d))}>{d.getDate()}</button>)}</div>
- <h3>Filters</h3><label className="calendar-filter">Show<select value={scope} onChange={e=>{setScope(e.target.value);setTaskKey(null);if(e.target.value!=='date')setView('Agenda')}}><option value="date">Selected date</option><option value="overdue">Overdue</option><option value="unscheduled">Unscheduled</option></select></label>
+ <h3>Filters</h3><label className="calendar-filter">Show<select value={scope} onChange={e=>{setScope(e.target.value);setPreview(null);if(e.target.value!=='date')setView('Agenda')}}><option value="date">Selected date</option><option value="overdue">Overdue</option><option value="unscheduled">Unscheduled</option></select></label>
  <label className="calendar-filter">Status<select value={status} onChange={e=>setStatus(e.target.value)}><option value="pending">Not completed</option><option value="completed">Completed</option><option value="all">All</option></select></label>
  <label className="calendar-filter">Type<select value={type} onChange={e=>setType(e.target.value)}>{types.map(t=><option key={t}>{t}</option>)}</select></label>
  <div className="wd-legend">{types.slice(1).map(t=><span className={'wd-'+color({type:t})} key={t}>{t}</span>)}</div>
@@ -41,12 +42,8 @@ export default function CalendarPage({clients,onNew,onOpen,onCase,onSchedule,onA
  {view==='Agenda'?<div className="wd-agenda"><h3>{scope==='overdue'?'Overdue items':scope==='unscheduled'?'Unscheduled items':longDate(selected)}</h3>{(scope==='date'?eventsForDay(filtered,selected):filtered).map(e=>eventButton(e,true))}{!(scope==='date'?eventsForDay(filtered,selected):filtered).length&&<p className="calendar-note">No items match this view.</p>}</div>:
  <div className="calendar-scroll"><div className={'month-grid '+(view==='Week'?'wd-week':'')}>{weekdays.map(d=><div className="weekday" key={d}>{d}</div>)}{days.map(d=>{const key=dateKey(d),items=eventsForDay(filtered,key),shown=view==='Month'?items.slice(0,3):items;return <div className={'month-cell '+(d.getMonth()!==month.getMonth()?'outside ':'')+(key===selected?'selected-day':'')} key={key} onClick={e=>{if(e.target===e.currentTarget)openDay(key)}} onDoubleClick={e=>{if(e.target.closest('.calendar-event,.wd-more'))return;openDay(key);onNew(key)}}><button className={'day-number '+(key===today?'today':'')} aria-label={`Select ${key}`} onClick={()=>openDay(key)}>{d.getDate()}</button>{shown.map(e=>eventButton(e))}{view==='Month'&&items.length>3&&<button className="wd-more" onClick={()=>openDay(key)}>+{items.length-3} more</button>}</div>})}</div></div>}
  <p className="calendar-note">Select a date to see its items. Double-click a date to add an appointment.</p></section>
- {panel&&<aside className="wd-details" aria-label={task?'Task details':'Selected day details'}><header><h2>{task?task.label:longDate(selected)}</h2><button className="btn secondary" aria-label="Close details" onClick={()=>{setPanel(false);setTaskKey(null)}}>×</button></header>
- {task?<><button className="wd-back" onClick={()=>setTaskKey(null)}>Back to day’s list</button><h3>{task.name}</h3><p>Form {task.record.form} · {task.record.program||'No program'}<br/>{task.record.applicationNumber||task.record.id}</p><p><span className={'wd-type wd-'+color(task)}>{task.type}</span> · {task.completed?'Completed':isOverdue(task,today)?'Overdue':'Pending'}</p><dl><dt>Due</dt><dd>{task.dueDate||'Not set'}</dd><dt>Planned</dt><dd>{task.date||'Not scheduled'}</dd>{task.completed&&<><dt>Completed</dt><dd>{task.completedDate}</dd></>}</dl>
- <div className="wd-actions"><button className="btn primary" onClick={act}>{task.completed?'Open record':task.type==='Activity'?'Record Activity':task.type==='Follow-up'?'Open Follow-up':'Open Case'}</button></div>
- {!task.completed&&<form onSubmit={e=>{e.preventDefault();saveDate(taskDate)}}><h3>Schedule task</h3><p className="calendar-note">Business days only · maximum 5 automatic tasks per day. Appointments are separate.</p>{bounds&&<p className="calendar-note">Assigned quarter: {bounds.start} – {addDays(bounds.end,-1)}</p>}<label>Planned work date<input required type="date" value={taskDate} onChange={e=>{setTaskDate(e.target.value);setError('')}}/></label><p className="calendar-note">Other automatic tasks: {dayCapacity(clients,taskDate,task.key)}/5</p>{problem&&<p className="appointment-error">{problem}</p>}{suggestion&&suggestion!==taskDate&&<button type="button" className="btn secondary" onClick={()=>setTaskDate(suggestion)}>Use suggested date: {suggestion}</button>}{problem&&!suggestion&&<p>No permitted date is available. Review this task’s scheduling constraints.</p>}{error&&<p role="alert" className="appointment-error">{error}</p>}<div className="wd-actions"><button className="btn primary" disabled={!!problem}>Save to calendar</button><button type="button" className="btn secondary" onClick={()=>saveDate(null)}>Move to unscheduled</button></div></form>}
- <details className="wd-history"><summary>History</summary><p className="calendar-note">Source: {task.type==='Follow-up'?'Exit on '+task.record.exit?.date:task.record.enrolled?'Enrollment on '+task.record.enrollmentDate:'Case preparation'}</p>{taskHistory(task).map((h,i)=><div key={i}><strong>{h.action}</strong><p>{h.at.includes('T')?new Date(h.at).toLocaleString():h.at}</p><p>{h.detail}</p></div>)}{!taskHistory(task).length&&<p>No recorded changes yet.</p>}</details></>:
- <><h3>Tasks ({dayEvents.filter(e=>e.type!=='Appointment').length})</h3>{dayEvents.filter(e=>e.type!=='Appointment').map(e=>eventButton(e,true))}{!dayEvents.some(e=>e.type!=='Appointment')&&<p className="calendar-note">No tasks for this date.</p>}<h3>Appointments ({dayEvents.filter(e=>e.type==='Appointment').length})</h3>{dayEvents.filter(e=>e.type==='Appointment').map(e=>eventButton(e,true))}{!dayEvents.some(e=>e.type==='Appointment')&&<p className="calendar-note">No appointments for this date.</p>}</>}
+ {panel&&<aside className="wd-details" aria-label="Selected day details"><header><h2>{longDate(selected)}</h2><button className="btn secondary" aria-label="Close details" onClick={()=>{setPanel(false);setPreview(null)}}>×</button></header>
+ <><h3>Tasks ({dayEvents.filter(e=>e.type!=='Appointment').length})</h3>{dayEvents.filter(e=>e.type!=='Appointment').map(e=>eventButton(e,true))}{!dayEvents.some(e=>e.type!=='Appointment')&&<p className="calendar-note">No tasks for this date.</p>}<h3>Appointments ({dayEvents.filter(e=>e.type==='Appointment').length})</h3>{dayEvents.filter(e=>e.type==='Appointment').map(e=>eventButton(e,true))}{!dayEvents.some(e=>e.type==='Appointment')&&<p className="calendar-note">No appointments for this date.</p>}</>
  </aside>}
- </div></div>;
+ </div>{preview&&<EventPreview item={events.find(e=>e.key===preview.item.key)||preview.item} anchor={preview.anchor} onClose={()=>setPreview(null)} onOpen={openDetails}/>}</div>;
 }
