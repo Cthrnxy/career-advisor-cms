@@ -5,7 +5,6 @@
 export const HOME_MODULES=[
   {id:'quickAccess',name:'Quick Access',description:'Add clients, Ready for Enroll, and Exited Cases'},
   {id:'appointments',name:'Appointments',description:'Today’s scheduled client visits'},
-  {id:'todo',name:'To-do',description:'Daily tasks and reminders'},
   {id:'enrolled',name:'Enrolled (Not Exited)',description:'Cases awaiting Exit (up to five)'},
   {id:'followup',name:'Follow-up',description:'Cases with a follow-up currently due (up to five)'}
 ];
