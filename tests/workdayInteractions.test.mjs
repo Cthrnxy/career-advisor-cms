@@ -18,12 +18,11 @@ const click=async name=>{const button=app.root.findAllByType('button').find(b=>t
 try{
  await act(()=>{app=create(React.createElement(Calendar,props()))});
  await click('Today');
- const day=()=>app.root.findByProps({'aria-label':'Selected day details'});
- assert.ok(text(day()).includes('Today visit'));assert.ok(!text(day()).includes('Tomorrow visit'));
+ assert.equal(app.root.findAllByProps({'aria-label':'Selected day details'}).length,0);
  await act(()=>app.root.findByProps({'aria-label':`Select ${tomorrow}`}).props.onClick());
- assert.ok(text(day()).includes('Tomorrow visit'));assert.ok(!text(day()).includes('Today visit'));
+ assert.equal(app.root.findAllByProps({'aria-label':'Selected day details'}).length,0);
  await click('Today');
- const task=day().findAllByType('button').find(b=>text(b).includes('Review enrolled case'));
+ const task=app.root.findAllByType('button').find(b=>text(b).includes('Review enrolled case'));
  await act(()=>task.props.onClick());
  const summary=app.root.findByProps({'aria-label':'Event summary'});
  assert.equal(summary.findAllByType('input').length,0);assert.ok(!text(summary).includes('History'));
@@ -32,5 +31,5 @@ try{
  await act(()=>app.root.findByProps({'aria-label':'Calendar view'}).props.onChange({target:{value:'Week'}}));
  assert.equal(app.root.findAllByProps({className:'month-grid wd-week'})[0].findAll(n=>n.type==='button'&&n.props['aria-label']?.startsWith('Select ')).length,7);
  await click('+ New Appointment');assert.equal(opened,today);
- console.log('PASS: selected date isolation, compact preview, Case navigation, week view, appointment date');
+ console.log('PASS: no separate daily lists, compact preview, Case navigation, week view, appointment date');
 }finally{if(app)await act(()=>app.unmount())}
