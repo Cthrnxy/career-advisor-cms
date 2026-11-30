@@ -9,17 +9,15 @@ const searchText=c=>([c.name,c.id,c.phone,...(c.cases||[]).map(r=>r.applicationN
 export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFollowup,onSearch,onAddClient,onReady,onExited,onEnrolled,onFollowups,onCalendar,onOpenAppointment,homeSettings,onCustomize}){
  const [search,setSearch]=useState('');
  const [focus,setFocus]=useState(false);
- const homepageAppointments=listAppointments(clients).filter(a=>!a.completed&&a.date>=dateKey());
+ const homepageAppointments=listAppointments(clients).filter(a=>a.date===dateKey());
  const suggestions=useMemo(()=>search.trim()?clients.filter(c=>searchText(c).includes(search.trim().toLowerCase())).slice(0,6):[],[clients,search]);
- const [allProcessing,setAllProcessing]=useState(false);
- const processing=clients.flatMap(client=>(client.cases||[]).filter(record=>record.exportedAt&&!record.enrolled).map(record=>({client,record})));
  const enrolled=useMemo(()=>enrolledCases(clients),[clients]);
  const followups=dueFollowupCases(clients);
  const ready=clients.filter(c=>c.status==='Ready for Enroll').length;
  const exited=clients.flatMap(c=>(c.cases||[]).filter(r=>Boolean(r.exit?.date))).length;
  const submit=e=>{e.preventDefault();setFocus(false);onSearch(search.trim());};
  const prefs=normalizeHomeSettings(homeSettings);
- const visible=prefs.order.filter(id=>!prefs.hidden.includes(id));
+ const visible=prefs.order.filter(id=>!prefs.hidden.includes(id)&&(id!=='appointments'||homepageAppointments.length>0));
  const cards={
    quickAccess:<div className="home-quick-module">
   <div className="home-heading"><h2>Quick Access</h2></div>
@@ -31,13 +29,11 @@ export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFol
    </div>,
    appointments:<React.Fragment>
    <section className="home-panel">
-    <div className="home-panelhead"><h3>▦ &nbsp; Appointments ({homepageAppointments.length})</h3><button onClick={onCalendar}>View All &nbsp; ›</button></div>
-    {homepageAppointments.slice(0,5).map(a=><button className="home-appointment" key={a.id+a.clientId} onClick={()=>onOpenAppointment(a.clientId,a)}><span className="home-time">{a.date} · {a.time||'Time TBD'}</span><strong>{a.name}</strong><span>·</span><span>{a.reason}</span><span className="home-appointment-arrow">›</span></button>)}
-    {!homepageAppointments.length&&<p className="home-empty">No upcoming appointments.</p>}
+    <div className="home-panelhead"><h3>▦ &nbsp; Today’s Appointments ({homepageAppointments.length})</h3><button onClick={onCalendar}>View All &nbsp; ›</button></div>
+    {homepageAppointments.map(a=><button className="home-appointment" key={a.id+a.clientId} onClick={()=>onOpenAppointment(a.clientId,a)}><span className="home-time">{a.date} · {a.time||'Time TBD'}</span><strong>{a.name}</strong><span>·</span><span>{a.reason}</span><span className="home-appointment-arrow">›</span></button>)}
    </section>
    </React.Fragment>,
    enrolled:<React.Fragment>
-  <section className="home-panel"><div className="home-panelhead"><h3>In Process ({processing.length})</h3>{processing.length>5&&<button onClick={()=>setAllProcessing(v=>!v)}>{allProcessing?'Show less':'View all'}</button>}</div>{processing.length?processing.slice(0,allProcessing?undefined:5).map(({client,record})=><div className="home-task" key={record.id}><span>{client.name} · {record.form} · {record.program||'—'}</span><button onClick={()=>onOpenCase(record,client.id)}>Add Application Number</button></div>):<p className="home-empty">Exported applications waiting for an application number appear here.</p>}</section>
 
   <section className="home-panel home-enrolled">
    <div className="home-panelhead"><h3>▤ &nbsp; Enrolled (Not Exited) &nbsp; ({enrolled.length})</h3><button onClick={onEnrolled}>View All &nbsp; ›</button></div>
@@ -59,8 +55,7 @@ export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFol
   </section>
    </React.Fragment>
  };
- const halfCard=id=>['appointments','todo'].includes(id);
- const isHalf=(id,i)=>halfCard(id)&&(halfCard(visible[i-1])||halfCard(visible[i+1]));
+ const isHalf=id=>id==='appointments';
  return <div className={'home-v1 home-custom '+(prefs.density==='compact'?'home-compact':'home-comfortable')}>
   <div className="home-hero">
    <div className="home-greeting"><h1>Good morning, Catherine</h1><p>Find a client or continue today's work.</p></div>
