@@ -29,9 +29,9 @@ export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFol
   </div>
    </div>,
    appointments:<React.Fragment>
-   <section className="home-panel">
-    <div className="home-panelhead"><h3>▦ &nbsp; Today’s Appointments ({homepageAppointments.length})</h3><button onClick={onCalendar}>View All &nbsp; ›</button></div>
-    {homepageAppointments.map(a=><button className="home-appointment" key={a.id+a.clientId} onClick={()=>onOpenAppointment(a.clientId,a)}><span className="home-time">{a.date} · {a.time||'Time TBD'}</span><strong>{a.name}</strong><span>·</span><span>{a.reason}</span><span className="home-appointment-arrow">›</span></button>)}
+   <section className="home-panel home-daily-panel">
+    <div className="home-panelhead"><h3>▦ &nbsp; Appointments ({homepageAppointments.length})</h3><button onClick={onCalendar}>View All &nbsp; ›</button></div>
+    {homepageAppointments.map(a=><button className="home-appointment" key={a.id+a.clientId} onClick={()=>onOpenAppointment(a.clientId,a)}><span className="home-time">{a.time||'Time TBD'}</span><strong>{a.name}</strong><span>·</span><span>{a.reason}</span><span className="home-appointment-arrow">›</span></button>)}
     {!homepageAppointments.length&&<p className="home-empty">No appointments today.</p>}
    </section>
    </React.Fragment>,

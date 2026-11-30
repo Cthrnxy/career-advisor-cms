@@ -3,9 +3,9 @@
  * and the Enrolled / Follow-up case preview limit remains five.
  */
 export const HOME_MODULES=[
-  {id:'quickAccess',name:'Quick Access',description:'Add clients, Ready for Enroll, and Exited Cases'},
+  {id:'tasks',name:'To-do',description:'Today’s and overdue case tasks'},
   {id:'appointments',name:'Appointments',description:'Today’s scheduled client visits'},
-  {id:'tasks',name:'Tasks',description:'Today’s and overdue case tasks'},
+  {id:'quickAccess',name:'Quick Access',description:'Add clients, Ready for Enroll, and Exited Cases'},
   {id:'enrolled',name:'Enrolled (Not Exited)',description:'Cases awaiting Exit (up to five)'},
   {id:'followup',name:'Follow-up',description:'Cases with a follow-up currently due (up to five)'}
 ];
@@ -17,7 +17,8 @@ export const DEFAULT_HOME_SETTINGS={
 const IDS=HOME_MODULES.map(module=>module.id);
 export function normalizeHomeSettings(raw){
   const order=Array.isArray(raw?.order)?raw.order.filter(id=>IDS.includes(id)):[];
-  const unique=[...new Set(order)];
+  const legacy=['quickAccess,appointments,tasks,enrolled,followup','quickAccess,appointments,enrolled,followup'];
+  const unique=legacy.includes(order.join(','))?[...IDS]:[...new Set(order)];
   if(unique.length&&!unique.includes('tasks')){
     const after=unique.indexOf('appointments');
     if(after>=0)unique.splice(after+1,0,'tasks');

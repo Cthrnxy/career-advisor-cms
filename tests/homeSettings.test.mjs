@@ -12,25 +12,25 @@ test('settings can hide modules, show them again, and persist order independentl
  prefs=setHomeModuleVisible(prefs,'followup',false);
  assert.deepEqual(prefs.hidden,['followup']);
  prefs=moveHomeModule(prefs,'followup',-1);
- assert.deepEqual(prefs.order,['quickAccess','appointments','tasks','followup','enrolled']);
+ assert.deepEqual(prefs.order,['tasks','appointments','quickAccess','followup','enrolled']);
  assert.deepEqual(prefs.hidden,['followup']);
  prefs=setHomeModuleVisible(prefs,'followup',true);
  assert.deepEqual(prefs.hidden,[]);
 });
 test('invalid and stale settings are normalized and missing modules restored',()=>{
  const prefs=normalizeHomeSettings({order:['followup','random','followup'],hidden:['todo','not-real'],density:'unknown'});
- assert.deepEqual(prefs.order,['followup','quickAccess','appointments','tasks','enrolled']);
+ assert.deepEqual(prefs.order,['followup','tasks','appointments','quickAccess','enrolled']);
  assert.deepEqual(prefs.hidden,[]);
  assert.equal(prefs.density,'comfortable');
  assert.deepEqual(normalizeHomeSettings({density:'compact'}).density,'compact');
 });
 test('moving boundary or unknown widgets does not corrupt preferences',()=>{
  const prefs=normalizeHomeSettings();
- assert.deepEqual(moveHomeModule(prefs,'quickAccess',-1),prefs);
+ assert.deepEqual(moveHomeModule(prefs,'tasks',-1),prefs);
  assert.deepEqual(moveHomeModule(prefs,'nonexistent',1),prefs);
  assert.deepEqual(setHomeModuleVisible(prefs,'nonexistent',false),prefs);
 });
 
 test('existing homepage puts restored tasks beside appointments',()=>{
- assert.deepEqual(normalizeHomeSettings({order:['quickAccess','appointments','enrolled','followup']}).order,['quickAccess','appointments','tasks','enrolled','followup']);
+ assert.deepEqual(normalizeHomeSettings({order:['quickAccess','appointments','enrolled','followup']}).order,['tasks','appointments','quickAccess','enrolled','followup']);
 });

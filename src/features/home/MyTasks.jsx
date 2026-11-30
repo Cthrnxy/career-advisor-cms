@@ -1,12 +1,13 @@
-import React,{useState} from 'react';
+import React from 'react';
 import {homepageTasks,filterHomeTasks} from './homeTasks.js';
 export default function MyTasks({clients,onCalendar,onOpenCase,onOpenFollowup,onActivity,onExit}){
- const [view,setView]=useState('Due'),[type,setType]=useState('All'),[all,setAll]=useState(false),[expanded,setExpanded]=useState({});
- const tasks=homepageTasks(clients),filtered=filterHomeTasks(tasks,view,type);
+ const tasks=filterHomeTasks(homepageTasks(clients));
  const open=t=>{if(t.type==='Activity')onActivity(t);else if(t.type==='Follow-up')onOpenFollowup(t.record,t.clientId,Number(t.taskKey.slice(9)));else if(t.type==='Exit'&&t.record.exitDraft)onExit(t);else onOpenCase(t.record,t.clientId)};
- return <section className="home-panel"><div className="home-panelhead"><h3>Tasks ({filtered.length})</h3><button onClick={onCalendar}>My Workday</button></div><div className="my-tasks-filters"><label>Show<select value={view} onChange={e=>{setView(e.target.value);setAll(false)}}>{[['Due','Overdue + Today'],['Future','Future'],['Unscheduled','Unscheduled'],['All','All open tasks']].map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label><label>Type<select value={type} onChange={e=>{setType(e.target.value);setAll(false)}}>{['All','Enrollment','Activity','Exit','Follow-up'].map(t=><option key={t}>{t}</option>)}</select></label></div>
- {view==='Due'&&!filtered.length&&<p className="home-empty">No tasks today.</p>}
- {filtered.slice(0,all?undefined:5).map(t=>{const key=t.clientId+':'+t.id+':'+t.taskKey;return <div className="home-task my-task-row" key={key}><div><strong>{t.name}</strong><p>{t.record.form} · {t.record.program||'No program'} · {t.record.applicationNumber||t.record.id}</p><p>{t.label} · {t.group}{t.date?' · '+t.date:''}</p>{t.missing.length>0&&<div><small>Missing: {(expanded[key]?t.missing:t.missing.slice(0,2)).join(' · ')}</small>{t.missing.length>2&&<button onClick={()=>setExpanded(x=>({...x,[key]:!x[key]}))}>{expanded[key]?'Show less':`${t.missing.length-2} more`}</button>}</div>}</div><div><button onClick={()=>open(t)}>{t.type==='Activity'?'Complete activity':t.label==='Continue Exit'?'Continue Exit':'Open'}</button>{t.group==='Unscheduled'&&<button onClick={onCalendar}>Arrange in My Workday</button>}</div></div>})}
- {!filtered.length&&view!=='Due'&&<p className="home-empty">No matching tasks.</p>}{filtered.length>5&&<button className="btn secondary" onClick={()=>setAll(x=>!x)}>{all?'Show less':'View all tasks'}</button>}
+ return <section className="home-panel home-daily-panel">
+  <div className="home-panelhead"><h3>☑ &nbsp; To-do ({tasks.length})</h3><button onClick={onCalendar}>View All &nbsp; ›</button></div>
+  {tasks.slice(0,5).map(t=><button className="home-todo-row" key={t.clientId+':'+t.id+':'+t.taskKey} onClick={()=>open(t)} title={t.label+' — '+t.name}>
+   <span className="home-todo-box" aria-hidden="true"/><span className="home-todo-label">{t.label} – {t.name}</span><span aria-hidden="true">›</span>
+  </button>)}
+  {!tasks.length&&<p className="home-empty">No tasks today.</p>}
  </section>;
 }
