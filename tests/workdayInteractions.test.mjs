@@ -1,0 +1,33 @@
+import {build} from 'esbuild';
+import {unlink} from 'node:fs/promises';
+import React from 'react';
+import {create,act} from 'react-test-renderer';
+import assert from 'node:assert/strict';
+import {dateKey} from '../src/features/calendar/calendarModel.js';
+import {addDays} from '../src/features/calendar/workdayModel.js';
+const bundle=`tests/.workday-${process.pid}.mjs`;
+await build({entryPoints:['src/features/calendar/CalendarPage.jsx'],bundle:true,platform:'node',format:'esm',outfile:bundle,loader:{'.css':'empty'},external:['react','react-dom']});
+const {default:Calendar}=await import(new URL(`./.workday-${process.pid}.mjs`,import.meta.url));await unlink(bundle);
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+const today=dateKey(),tomorrow=addDays(today,1);
+let clients=[{id:'a',name:'Example',cases:[{id:'case',form:'201',enrolled:true,taskSchedule:{'activity-iep':today}}],appointments:[{id:'today',date:today,reason:'Today visit'},{id:'tomorrow',date:tomorrow,reason:'Tomorrow visit'}]}],opened,activity,app;
+const props=()=>({clients,onNew:d=>opened=d,onOpen:()=>{},onCase:()=>{},onSchedule:()=>{},onActivity:t=>activity=t,onFollowup:()=>{}});
+const text=n=>typeof n==='string'?n:(n.children||[]).map(text).join('');
+const click=async name=>{const button=app.root.findAllByType('button').find(b=>text(b)===name);assert.ok(button,name);await act(()=>button.props.onClick())};
+try{
+ await act(()=>{app=create(React.createElement(Calendar,props()))});
+ const day=()=>app.root.findByProps({'aria-label':'Selected day details'});
+ assert.ok(text(day()).includes('Today visit'));assert.ok(!text(day()).includes('Tomorrow visit'));
+ await act(()=>app.root.findByProps({'aria-label':`Select ${tomorrow}`}).props.onClick());
+ assert.ok(text(day()).includes('Tomorrow visit'));assert.ok(!text(day()).includes('Today visit'));
+ await click('Today');
+ const task=day().findAllByType('button').find(b=>text(b).includes('Complete IEP'));
+ await act(()=>task.props.onClick());await click('Record Activity');assert.equal(activity.taskKey,'activity-iep');
+ clients=[{...clients[0],cases:[{...clients[0].cases[0],activities:[{id:'iep',type:'IEP',date:today}]}]}];
+ await act(()=>app.update(React.createElement(Calendar,props())));
+ assert.ok(!text(day()).includes('Complete IEP'));assert.ok(text(app.root).includes('Completed. The day’s list has been updated.'));
+ await act(()=>app.root.findByProps({'aria-label':'Calendar view'}).props.onChange({target:{value:'Week'}}));
+ assert.equal(app.root.findAllByProps({className:'month-grid wd-week'})[0].findAll(n=>n.type==='button'&&n.props['aria-label']?.startsWith('Select ')).length,7);
+ await click('+ New Appointment');assert.equal(opened,today);
+ console.log('PASS: selected date isolation, task action, completion return, week view, appointment date');
+}finally{if(app)await act(()=>app.unmount())}

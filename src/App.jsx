@@ -9,6 +9,7 @@ import React,{useEffect,useState,useRef} from 'react';
 import CaseAttachments from './features/case/CaseAttachments.jsx';
 import CaseSummary from './features/case/CaseSummary.jsx';
 import CalendarPage from './features/calendar/CalendarPage.jsx';
+import {rescheduleWorkday} from './features/calendar/workdayModel.js';
 import AppointmentPanel from './features/calendar/AppointmentPanel.jsx';
 import {completeAppointment} from './features/calendar/calendarModel.js';
 import FormSignatures from './features/enrollment/FormSignatures.jsx';
@@ -138,7 +139,7 @@ return <div className="shell">
 {screen==='Enroll Clients'&&<><Card title={'Ready for Enroll — Clients ('+ready.length+')'}>{ready.length?ready.map(c=><button key={c.id} className="ready-client-row" onClick={()=>openClient(c.id)}><span>{c.name}</span><span>›</span></button>):<p className="muted">No clients currently marked Ready for Enroll.</p>}</Card></>}
 
 {screen==='Clients'&&<Card title={clientListFilter==='Exited'?'Exited Clients':'All Clients'}>{clients.filter(c=> (clientListFilter!=='Exited'||c.cases.some(r=>getStatus(r)==='Exited')) && (!query.trim()||(c.name+' '+c.id+' '+(c.phone||'')+' '+c.cases.map(r=>r.applicationNumber).join(' ')).toLowerCase().includes(query.toLowerCase()))).map(c=><div key={c.id} className="item" onClick={()=>openClient(c.id)}>{c.name} · {c.id}<span>Open →</span></div>)}</Card>}
-{screen==='Calendar'&&<CalendarPage clients={clients} onNew={date=>setAppointmentSelection({date})} onOpen={(id,a)=>setAppointmentSelection({clientId:id,appointment:a})} onCase={openCase} onSchedule={(task,date)=>changeClient(task.clientId,c=>({...c,cases:c.cases.map(r=>r.id===task.record.id?{...r,taskSchedule:{...(r.taskSchedule||{}),[task.taskKey]:date}}:r)}))}/>}
+{screen==='Calendar'&&<CalendarPage clients={clients} onNew={date=>setAppointmentSelection({date})} onOpen={(id,a)=>setAppointmentSelection({clientId:id,appointment:a})} onCase={openCase} onActivity={task=>setHomeActivity({clientId:task.clientId,caseId:task.record.id,taskKey:task.taskKey})} onFollowup={task=>openFollowup(Number(task.taskKey.slice(9)),task.record,task.clientId)} onSchedule={(task,date)=>{const updated=rescheduleWorkday(clients,task,date);changeClient(task.clientId,c=>({...c,cases:c.cases.map(r=>r.id===task.record.id?updated:r)}))}}/>}
 {screen==='Settings'&&<HomepageSettings value={homeSettings} onChange={setHomeSettings} onGoHome={()=>switchView('Home')}/>}
 {screen==='Documents'&&<><button className="client-button" onClick={()=>switchView('Client Detail')}>Back to client profile</button><ClientFiles key={client.id} fullPage client={client} onUpdate={nextClient=>{const next=clients.map(c=>c.id===nextClient.id?nextClient:c);localStorage.setItem(STORE,JSON.stringify(next));setClients(next)}}/></>}
 {screen==='Client Detail'&&<ClientProfile key={client.id} client={client} editing={editing} profile={profile} onProfileChange={setProfile} onEdit={startProfile} onCancel={()=>setEditing(false)} onSave={()=>{
