@@ -16,6 +16,6 @@ test('contact reattempt dates do not create homepage reminders, but stay in Work
 });
 test('Exit drafts retain missing conditions and Case context while export age is informational',()=>{
  const record={id:'e',form:'201',enrolled:true,program:'NJC',exitDraft:{},activities:[]};const tasks=homepageTasks([{...client,cases:[record]}],today);
- assert.equal(tasks[0].label,'Continue Exit');assert.ok(exitMissing(record).includes('Exit evidence'));assert.ok(exitMissing(record).includes('Complete IEP'));assert.equal(tasks[0].record.program,'NJC');assert.equal(tasks.filter(t=>t.type==='Activity').length,2);
+ assert.equal(tasks[0].label,'Continue Exit');assert.ok(exitMissing(record).includes('Exit evidence'));assert.ok(exitMissing(record).includes('Complete IEP'));assert.equal(tasks[0].record.program,'NJC');assert.equal(tasks.filter(t=>t.type==='Activity').length,0);
  assert.equal(exportAge('2026-11-25T12:00:00Z',today),5);assert.equal(exportAge('',today),null);
 });

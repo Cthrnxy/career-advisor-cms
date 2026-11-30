@@ -1,0 +1,46 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {dateKey} from './calendarModel.js';
+import {addDays} from './workdayModel.js';
+import {matchingClients,phoneKey} from './clientMatching.js';
+import {defaultEnd,validateEvent,eventTitle,timelineItems,minutes} from './eventEditorModel.js';
+import './eventEditor.css';
+export default function EventEditor({kind='Appointment',initial={},clients=[],events=[],fixedClientId='',onSave,onClose,onCreateClient}){
+ const baseDate=initial.date||dateKey();
+ const [draft,setDraft]=useState(()=>({id:initial.id,clientId:fixedClientId||initial.clientId||'',date:baseDate,time:initial.time||'',...defaultEnd(baseDate,initial.time),endTime:initial.endTime||defaultEnd(baseDate,initial.time).endTime,endDate:initial.endDate||defaultEnd(baseDate,initial.time).endDate,title:initial.title||'',reason:initial.reason||'',notes:initial.notes||'',completed:!!initial.completed}));
+ const original=useRef(JSON.stringify(draft)),root=useRef(null),scroll=useRef(null);
+ const chosen=clients.find(c=>c.id===draft.clientId),fixed=clients.find(c=>c.id===fixedClientId);
+ const [name,setName]=useState(chosen?.name||''),[phone,setPhone]=useState(chosen?.phone||''),[error,setError]=useState(''),[discard,setDiscard]=useState(false),[creating,setCreating]=useState(false);
+ const initialSearch=useRef({name:chosen?.name||'',phone:chosen?.phone||''});
+ const dirty=JSON.stringify(draft)!==original.current||name!==initialSearch.current.name||phone!==initialSearch.current.phone;
+ const close=()=>{if(dirty)setDiscard(true);else onClose()};
+ useEffect(()=>{const previous=document.activeElement;root.current?.querySelector('input')?.focus();if(scroll.current)scroll.current.scrollTop=Math.max(0,(minutes(initial.time)??540)-60);return()=>previous?.focus?.()},[]);
+ useEffect(()=>{if(draft.time&&scroll.current)scroll.current.scrollTop=Math.max(0,(minutes(draft.time)??540)-60)},[draft.time,draft.date]);
+ useEffect(()=>{if(discard)root.current?.querySelector('.event-discard button')?.focus()},[discard]);
+ const field=(key,value)=>{setDraft(d=>({...d,[key]:value}));setError('')};
+ const changeDay=date=>setDraft(d=>({...d,date,endDate:d.endDate===d.date?date:addDays(date,1)}));
+ const selectClient=c=>{field('clientId',c.id);setName(c.name);setPhone(c.phone||'');setCreating(false)};
+ const search=(key,value)=>{field('clientId','');setCreating(false);if(key==='name')setName(value);else{setPhone(value);const found=clients.filter(c=>phoneKey(value).length>=7&&phoneKey(value)===phoneKey(c.phone));if(found.length===1)setName(found[0].name)}};
+ const matches=name||phone?matchingClients(clients,name,phone):[];
+ const exclude=kind==='Task'?`manual:${draft.id}`:`appointment:${draft.clientId}:${draft.id}`;
+ const dayEvents=timelineItems(events,draft.date,exclude),untimed=dayEvents.filter(e=>e.startMinute===null),timed=dayEvents.filter(e=>e.startMinute!==null);
+ const current={...draft,key:'current-draft',type:kind,name:chosen?.name||'Client',label:kind==='Task'?draft.title||'New task':draft.title||draft.reason||'New appointment'};
+ const block=timelineItems([current],draft.date)[0];
+ const trap=e=>{if(e.key==='Escape'){e.stopPropagation();if(discard)setDiscard(false);else close()}if(e.key==='Tab'){const scope=discard?root.current?.querySelector('.event-discard'):root.current;const nodes=[...(scope?.querySelectorAll('button,input,textarea,select')||[])].filter(n=>!n.disabled);if(e.shiftKey&&document.activeElement===nodes[0]){e.preventDefault();nodes.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===nodes.at(-1)){e.preventDefault();nodes[0]?.focus()}}};
+ const save=e=>{e.preventDefault();const problem=validateEvent(draft,kind,clients);if(problem){setError(problem);return}onSave({...draft,title:draft.title.trim(),reason:draft.reason.trim(),notes:draft.notes.trim(),...(!draft.time?{endTime:'',endDate:draft.date}:{})})};
+ return <div className="event-editor-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><section ref={root} className="event-editor" role="dialog" aria-modal="true" aria-label={`${initial.id?'Edit':'New'} ${kind.toLowerCase()}`} onKeyDown={trap}>
+ <header><h2>{initial.id?'Edit':'New'} {kind.toLowerCase()}</h2><div><button form="workday-event-form" type="submit" className="btn primary" disabled={discard}>Save</button><button type="button" className="event-editor-close" onClick={close} aria-label="Close event editor" disabled={discard}>×</button></div></header>
+ <div className="event-editor-columns" inert={discard?true:undefined}><form id="workday-event-form" onSubmit={save} className="event-editor-form">
+ {error&&<p className="appointment-error" role="alert">{error}</p>}
+ <label>Title{kind==='Task'?' (required)':' (optional)'}<input aria-label="Event title" required={kind==='Task'} value={draft.title} onChange={e=>field('title',e.target.value)} placeholder={kind==='Task'?'What needs to be done?':'Add a short appointment title'}/></label>
+ {kind==='Appointment'&&<div className="event-client">{fixed?<p><strong>{fixed.name}</strong><br/>{fixed.phone||'No phone recorded'}</p>:<><div className="event-two-fields"><label>Client name<input value={name} onChange={e=>search('name',e.target.value)} autoComplete="off" placeholder="Search clients"/></label><label>Phone number<input type="tel" value={phone} onChange={e=>search('phone',e.target.value)} autoComplete="off"/></label></div>{chosen?<p role="status">Selected: <strong>{chosen.name}</strong></p>:<>{matches.slice(0,5).map(({client:c})=><button className="event-client-result" type="button" key={c.id} onClick={()=>selectClient(c)}>{c.name} · {c.phone||c.id}</button>)}{!matches.length&&(name||phone)&&<><p>No matching clients.</p>{!creating?<button type="button" className="btn secondary" onClick={()=>setCreating(true)}>Add New Client</button>:<button type="button" className="btn secondary" onClick={()=>{if(!name.trim()||phoneKey(phone).length<7){setError('Enter a name and valid phone number.');return}const exists=clients.find(c=>phoneKey(c.phone)===phoneKey(phone));selectClient(exists||onCreateClient(name.trim(),phone.trim()))}}>Create &amp; select client</button>}</>}</>}</>}<p className="event-hint">Completed visits are saved to this client’s Profile.</p></div>}
+ <div className="event-date-fields"><label>Date<input required type="date" value={draft.date} onChange={e=>{if(e.target.value)changeDay(e.target.value);else field('date','')}}/></label><label>Start time (optional)<input type="time" value={draft.time} onChange={e=>{const time=e.target.value;setDraft(d=>({...d,time,...defaultEnd(d.date||dateKey(),time)}))}}/></label><label>End time<input type="time" disabled={!draft.time} value={draft.endTime} onChange={e=>field('endTime',e.target.value)}/></label></div>
+ {draft.time&&<label className="event-end-date">End date<input required type="date" min={draft.date} value={draft.endDate} onChange={e=>field('endDate',e.target.value)}/></label>}
+ <label className="event-notes">Description (optional)<textarea rows="8" value={kind==='Task'?draft.notes:draft.reason} onChange={e=>field(kind==='Task'?'notes':'reason',e.target.value)} placeholder={kind==='Task'?'Add task details':'What is this appointment for?'}/></label>
+ {kind==='Task'&&initial.id&&<label className="event-task-complete"><input type="checkbox" checked={draft.completed} onChange={e=>field('completed',e.target.checked)}/> Completed</label>}
+ </form><aside className="event-day" aria-label="Selected day timeline"><div className="event-day-heading"><button type="button" aria-label="Previous day" onClick={()=>changeDay(addDays(draft.date||dateKey(),-1))}>‹</button><strong>{draft.date||'Choose date'}</strong><button type="button" aria-label="Next day" onClick={()=>changeDay(addDays(draft.date||dateKey(),1))}>›</button></div>
+ <div className="event-untimed"><span>No time set</span>{untimed.map(e=><p key={e.key} title={eventTitle(e)}>{eventTitle(e)}</p>)}{!draft.time&&<p className="event-draft">{eventTitle(current)}</p>}{!untimed.length&&draft.time&&<p>None</p>}</div>
+ <div className="event-time-scroll" ref={scroll}><div className="event-hours">{Array.from({length:24},(_,h)=><div className="event-hour" key={h}><span>{h%12||12} {h<12?'AM':'PM'}</span></div>)}{timed.map((e,i)=><div key={e.key} className="event-time-block" style={{top:e.startMinute,height:Math.max(20,e.endMinute-e.startMinute),left:56+(i%3)*5,right:12-(i%3)*3}} title={`${e.time} · ${eventTitle(e)}`}><span>{e.time}–{e.endTime||defaultEnd(e.date,e.time).endTime}</span><strong>{eventTitle(e)}</strong></div>)}{draft.time&&block&&<div className="event-time-block event-draft" style={{top:block.startMinute,height:Math.max(24,block.endMinute-block.startMinute)}}><span>{draft.time}–{draft.endTime}</span><strong>{eventTitle(current)}</strong></div>}</div></div>
+ </aside></div>
+ {discard&&<div className="event-discard-overlay"><section className="event-discard" role="alertdialog" aria-modal="true" aria-labelledby="discard-event-title"><h3 id="discard-event-title">Discard event</h3><p>Are you sure you want to discard this event?</p><div><button autoFocus className="btn primary" onClick={onClose}>OK</button><button className="btn secondary" onClick={()=>setDiscard(false)}>Cancel</button></div></section></div>}
+ </section></div>;
+}

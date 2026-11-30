@@ -12,13 +12,12 @@ export function workdayTasks(clients){
   const push=(taskKey,label,doneDate,type)=>{if(validDate(doneDate))rows.push({...base,taskKey,label,type,completedDate:doneDate,date:r.taskSchedule?.[taskKey]||doneDate,key:`${c.id}:${r.id}:${taskKey}`})};
   if(r.enrolled)push('prepare','Prepare enrollment',r.enrollmentDate,'Enrollment / Exit');
   if(r.exit?.date)push('review','Review enrolled case',r.exit.date,'Enrollment / Exit');
-  for(const [i,a] of (r.activities||[]).entries())push(`done-activity-${a.id||i}`,a.type,a.date,'Activity');
   (r.followups||[]).forEach((f,i)=>{if(isFollowupComplete(f)){push(`followup-${i}`,`Follow-up ${i+1}`,f.date,'Follow-up');const t=rows.at(-1);if(t?.taskKey===`followup-${i}`){const start=getFollowupQuarterStart(r.exit?.date,i);if(start)t.dueDate=dateKey(start)}}});
   return rows;
  }));
  return [...pending,...completed];
 }
-export function workdayEvents(clients){return [...workdayTasks(clients),...listAppointments(clients).map(a=>({...a,key:`appointment:${a.clientId}:${a.id}`,type:'Appointment',label:a.reason||'Appointment',completed:!!a.completed}))]}
+export function workdayEvents(clients,personalTasks=[]){return [...workdayTasks(clients),...listAppointments(clients).map(a=>({...a,key:`appointment:${a.clientId}:${a.id}`,type:'Appointment',label:a.title||a.reason||'Appointment',completed:!!a.completed})),...personalTasks.map(t=>({...t,key:`manual:${t.id}`,type:'Task',label:t.title,name:'',manual:true,completed:!!t.completed}))]}
 export function eventsForDay(events,day){return events.filter(e=>e.date===day||e.dueDate===day).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||a.name.localeCompare(b.name))}
 export const isOverdue=(t,today=dateKey())=>!t.completed&&!!(t.dueDate||t.date)&&(t.dueDate||t.date)<today;
 export function filterWorkday(events,{status='pending',type='All',scope='date',today=dateKey()}={}){return events.filter(e=>(type==='All'||e.type===type)&&(status==='all'||(status==='completed'?e.completed:!e.completed))&&(scope==='overdue'?isOverdue(e,today):scope==='unscheduled'?!e.date&&!e.dueDate:true))}
@@ -35,7 +34,7 @@ export function quarterBounds(task){if(task.type!=='Follow-up')return null;const
 export function dayCapacity(clients,day,exclude){
  const keys=new Set();
  for(const c of clients)for(const r of c.cases||[]){
-  for(const [key,date] of Object.entries(r.taskSchedule||{})){const id=`${c.id}:${r.id}:${key}`;if(date===day&&id!==exclude)keys.add(id)}
+  for(const [key,date] of Object.entries(r.taskSchedule||{})){const id=`${c.id}:${r.id}:${key}`;if(!key.startsWith('activity-')&&date===day&&id!==exclude)keys.add(id)}
   (r.followups||[]).forEach((f,i)=>{const key=`followup-${i}`,id=`${c.id}:${r.id}:${key}`;const retained=(r.taskHistory||[]).filter(h=>h.taskKey===key).at(-1)?.to;const completedSlot=retained||f.date;if(!r.taskSchedule?.[key]&&isFollowupComplete(f)&&completedSlot===day&&id!==exclude)keys.add(id)});
  }
  return keys.size;

@@ -11,7 +11,7 @@ const {default:Calendar}=await import(new URL(`./.workday-${process.pid}.mjs`,im
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 globalThis.window={innerWidth:1280,innerHeight:900,addEventListener(){},removeEventListener(){}};globalThis.document={addEventListener(){},removeEventListener(){}};
 const today=dateKey(),tomorrow=addDays(today,1);
-let clients=[{id:'a',name:'Example',cases:[{id:'case',form:'201',enrolled:true,taskSchedule:{'activity-iep':today}}],appointments:[{id:'today',date:today,reason:'Today visit'},{id:'tomorrow',date:tomorrow,reason:'Tomorrow visit'}]}],opened,openedCase,app;
+let clients=[{id:'a',name:'Example',cases:[{id:'case',form:'201',enrolled:true,taskSchedule:{review:today}}],appointments:[{id:'today',date:today,reason:'Today visit'},{id:'tomorrow',date:tomorrow,reason:'Tomorrow visit'}]}],opened,openedCase,app;
 const props=()=>({clients,onNew:d=>opened=d,onOpen:()=>{},onCase:(r,id)=>openedCase={record:r,clientId:id},onFollowup:()=>{}});
 const text=n=>typeof n==='string'?n:(n.children||[]).map(text).join('');
 const click=async name=>{const button=app.root.findAllByType('button').find(b=>text(b)===name);assert.ok(button,name);await act(()=>button.props.onClick())};
@@ -23,7 +23,7 @@ try{
  await act(()=>app.root.findByProps({'aria-label':`Select ${tomorrow}`}).props.onClick());
  assert.ok(text(day()).includes('Tomorrow visit'));assert.ok(!text(day()).includes('Today visit'));
  await click('Today');
- const task=day().findAllByType('button').find(b=>text(b).includes('Complete IEP'));
+ const task=day().findAllByType('button').find(b=>text(b).includes('Review enrolled case'));
  await act(()=>task.props.onClick());
  const summary=app.root.findByProps({'aria-label':'Event summary'});
  assert.equal(summary.findAllByType('input').length,0);assert.ok(!text(summary).includes('History'));
