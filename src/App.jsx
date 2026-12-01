@@ -47,7 +47,7 @@ function FormRows({items}){return <div className="field-grid">{items.map(([k,v])
 function App(){
 const[clients,setClients]=useState(load);
 const[importOpen,setImportOpen]=useState(false);
-const formEditorRef=useRef(null),allowEditorLeave=useRef(false);
+const followupRef=useRef(null),formEditorRef=useRef(null),allowEditorLeave=useRef(false);
 const[pendingLeave,setPendingLeave]=useState(null);
 const[formDirty,setFormDirty]=useState(false);
 const deferEditorLeave=run=>{if(!allowEditorLeave.current&&formEditorRef.current?.isDirty()){setPendingLeave({run});return true}return false};
@@ -93,13 +93,14 @@ const changeClient=(id,fn)=>setClients(arr=>arr.map(c=>c.id===id?fn(c):c));
 const changeCase=(fn)=>changeClient(client.id,c=>({...c,cases:c.cases.map(r=>r.id===caseId?fn(r):r)}));
 const hasUnsavedProfile=()=>editing&&['name','phone','email','employment','status','program','address','unit','city','state','zip','needs'].some(k=>(profile[k]||'')!==(client[k]||''));
 const routeChanged=(nextScreen,nextClientId,nextCaseId)=>getRouteId(nextScreen,nextClientId,nextCaseId)!==getRouteId(screen,clientId,caseId);
-const confirmLeave=()=>!hasUnsavedProfile()||window.confirm('You have unsaved changes in the client profile. Leave this page and discard those changes?');
+const confirmLeave=()=>{if(followupRef.current&&!followupRef.current.confirmLeave())return false;return !hasUnsavedProfile()||window.confirm('You have unsaved changes in the client profile. Leave this page and discard those changes?')};
 const switchView=(nextScreen,nextClientId=clientId,nextCaseId=caseId)=>{
   const changed=routeChanged(nextScreen,nextClientId,nextCaseId);
   if(changed&&deferEditorLeave(()=>switchView(nextScreen,nextClientId,nextCaseId)))return false;
   if(changed&&!confirmLeave())return false;
   if(changed){
     setRouteHistory(history=>pushNavigationHistory(history,{screen,clientId,caseId}));
+    setFollowSelection(null);
     setEditing(false);
     setModal('');
   }
@@ -114,6 +115,7 @@ const goBack=()=>{
   if(!last)return switchView('Home');
   if(!confirmLeave())return false;
   setRouteHistory(history=>history.slice(0,-1));
+  setFollowSelection(null);
   setEditing(false);
   setModal('');
   setClientId(last.clientId);
@@ -172,12 +174,12 @@ return <div className="shell">
 <details className="case-section"><summary>Enrollment Form</summary><Card title="Enrollment Form"><Button onClick={()=>switchView('Form Editor')}>Open / Edit Form</Button><span className="muted"> Form editing does not create an additional Case.</span></Card></details>
 <details className="case-section"><summary>Formal Case Notes</summary><CaseNotes embedded key={current.id} client={client} record={current} onChange={changeCase}/></details><details className="case-section"><summary>Case Attachments</summary><CaseAttachments key={current.id} client={client} record={current} onChange={changeCase}/></details>
 <ActivityExit key={current.id} record={current} onChange={changeCase} openExitRequest={exitRequest?.caseId===current.id?exitRequest.token:null} onExitRequestHandled={()=>setExitRequest(null)}/>
-<WorkflowPanel key={current.id} record={current} clients={clients} clientId={client.id} onChange={changeCase}/><CaseTaskSchedule clients={clients} clientId={client.id} record={current} onSchedule={(task,date)=>{const updated=rescheduleWorkday(clients,task,date);changeClient(task.clientId,c=>({...c,cases:c.cases.map(r=>r.id===task.record.id?updated:r)}))}}/>
+<WorkflowPanel key={current.id} record={current} clients={clients} clientId={client.id} onChange={changeCase}/><CaseTaskSchedule onChange={changeCase} clients={clients} clientId={client.id} record={current} onSchedule={(task,date)=>{const updated=rescheduleWorkday(clients,task,date);changeClient(task.clientId,c=>({...c,cases:c.cases.map(r=>r.id===task.record.id?updated:r)}))}}/>
 <FollowupRecords record={current} onOpen={index=>openFollowup(index)}/></>}
 {screen==='Form Editor'&&current&&<FormSignatures key={current.id} client={client} record={current} onChange={changeCase} onManage={()=>openClient(client.id)}/>}
 {screen==='Form Editor'&&current&&(['201','501'].includes(current.form)?<Original201Editor ref={formEditorRef} key={current.id} record={current} client={client} onDirtyChange={setFormDirty} onSave={next=>{changeCase(()=>saveFormSnapshot(next));flash('Form saved')}}/>:<Original999Editor ref={formEditorRef} key={current.id} record={current} client={client} onDirtyChange={setFormDirty} onSave={next=>{changeCase(()=>saveFormSnapshot(next));flash('999 form saved')}}/>)}
 {screen==='Case Notes'&&current&&<CaseNotes key={current.id} client={client} record={current} onChange={changeCase} onBack={()=>switchView('Case Detail')}/>}
-{screen==='Follow-up Detail'&&followSelection?.fullPage&&followRecord&&<FollowupPanel fullPage key={followSelection.clientId+followSelection.caseId+followSelection.index} client={followClient} record={followRecord} index={followSelection.index} onClose={()=>{setFollowSelection(null);goBack()}} onChange={fn=>changeClient(followSelection.clientId,c=>({...c,cases:c.cases.map(r=>r.id===followSelection.caseId?fn(r):r)}))}/>}
+{screen==='Follow-up Detail'&&followSelection?.fullPage&&followRecord&&<FollowupPanel ref={followupRef} fullPage key={followSelection.clientId+followSelection.caseId+followSelection.index} client={followClient} record={followRecord} index={followSelection.index} onClose={()=>{setFollowSelection(null);goBack()}} onChange={fn=>changeClient(followSelection.clientId,c=>({...c,cases:c.cases.map(r=>r.id===followSelection.caseId?fn(r):r)}))}/>}
 </main></div>
 {importOpen&&<ClientImport clients={clients} onClose={()=>setImportOpen(false)} onImport={rows=>{setClients(c=>[...c,...rows]);flash(`${rows.length} clients imported`)}}/>}
 {modal&&<div className="backdrop" onClick={()=>setModal('')}><div className="dialog" onClick={e=>e.stopPropagation()}><div className="modal-head"><h2>{({ 'New Enrollment':'Start New Enrollment','Add Follow-up':'Record Follow-up','Client File':'Upload Client Document'})[modal]||modal}</h2><Button onClick={()=>setModal('')}>✕</Button></div>
@@ -187,7 +189,7 @@ return <div className="shell">
 
 </div></div>}
 {homeActivity&&(()=>{const selectedClient=clients.find(c=>c.id===homeActivity.clientId),selectedRecord=selectedClient?.cases.find(r=>r.id===homeActivity.caseId);return selectedRecord?<HomeActivity key={homeActivity.caseId+homeActivity.taskKey} client={selectedClient} record={selectedRecord} taskKey={homeActivity.taskKey} onClose={()=>setHomeActivity(null)} onChange={fn=>changeClient(selectedClient.id,c=>({...c,cases:c.cases.map(r=>r.id===selectedRecord.id?fn(r):r)}))}/>:null})()}
-{followSelection&&!followSelection.fullPage&&followRecord&&<FollowupPanel key={followSelection.clientId+followSelection.caseId+followSelection.index} client={followClient} record={followRecord} index={followSelection.index} onClose={()=>setFollowSelection(null)} onChange={fn=>changeClient(followSelection.clientId,c=>({...c,cases:c.cases.map(r=>r.id===followSelection.caseId?fn(r):r)}))}/>}
+{followSelection&&!followSelection.fullPage&&followRecord&&<FollowupPanel ref={followupRef} key={followSelection.clientId+followSelection.caseId+followSelection.index} client={followClient} record={followRecord} index={followSelection.index} onClose={()=>setFollowSelection(null)} onChange={fn=>changeClient(followSelection.clientId,c=>({...c,cases:c.cases.map(r=>r.id===followSelection.caseId?fn(r):r)}))}/>}
 {personalTaskSelection&&<EventEditor kind="Task" initial={personalTaskSelection} events={workdayEvents(clients,personalTasks)} onClose={()=>setPersonalTaskSelection(null)} onSave={draft=>{setPersonalTasks(items=>{const next={id:draft.id||uid(),title:draft.title,date:draft.date,time:draft.time,endTime:draft.endTime,endDate:draft.endDate,notes:draft.notes,completed:draft.completed};return items.some(t=>t.id===next.id)?items.map(t=>t.id===next.id?next:t):[...items,next]});setPersonalTaskSelection(null);flash('Task saved')}}/>}
 {appointmentSelection&&<AppointmentPanel key={(appointmentSelection.appointment?.id||'new')+(appointmentSelection.clientId||'')} selection={appointmentSelection} clients={clients} events={workdayEvents(clients,personalTasks)} onCreateClient={(name,phone)=>{const c={id:'CL-'+uid(),name,phone,email:'',employment:'Unknown',status:'Job Searching',needs:'',docs:[],appointments:[],visits:[],cases:[]};setClients(arr=>[...arr,c]);return c}} onClose={()=>setAppointmentSelection(null)} onSave={(draft)=>{changeClient(draft.clientId,c=>{const appointments=[...(c.appointments||[])];const index=appointments.findIndex(a=>a.id===draft.id);const entry={...(index>=0?appointments[index]:{}),id:draft.id||uid(),date:draft.date,time:draft.time,endTime:draft.endTime,endDate:draft.endDate,title:draft.title,reason:draft.reason};if(index>=0)appointments[index]=entry;else appointments.push(entry);return {...c,appointments}});setAppointmentSelection(null);flash('Appointment saved')}} onDelete={(id,aid)=>{changeClient(id,c=>({...c,appointments:(c.appointments||[]).filter(a=>a.id!==aid)}));setAppointmentSelection(null);flash('Appointment deleted')}} onComplete={(id,aid,date,notes)=>{changeClient(id,c=>completeAppointment(c,aid,date,notes));setAppointmentSelection(null);flash('Appointment completed and service saved')}}/>}
 {pendingLeave&&<div className="backdrop"><section className="dialog" role="dialog" aria-modal="true" aria-label="Unsaved form changes"><h2>Unsaved Form Changes</h2><p>Save your changes before leaving this form?</p><div className="action-line"><Button onClick={()=>setPendingLeave(null)}>Continue Editing</Button><Button onClick={()=>{formEditorRef.current?.discard();const run=pendingLeave.run;setPendingLeave(null);allowEditorLeave.current=true;run();allowEditorLeave.current=false}}>Discard Changes</Button><Button kind="primary" onClick={()=>{formEditorRef.current?.save();const run=pendingLeave.run;setPendingLeave(null);allowEditorLeave.current=true;run();allowEditorLeave.current=false}}>Save and Leave</Button></div></section></div>}

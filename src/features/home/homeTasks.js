@@ -11,7 +11,7 @@ export function homepageTasks(clients,today=dateKey()){
  const record=task.record,follow=task.taskKey.startsWith('followup-');
  // Contact reattempt dates stay in Workday. Home shows only the current quarterly obligation.
  if(follow&&Number(task.taskKey.slice(9))!==firstIncompleteFollowup(record))return [];
- const type=follow?'Follow-up':task.taskKey.startsWith('activity-')?'Activity':task.workflow?'Enrollment':task.taskKey==='prepare'?'Enrollment':'Exit';
+ const type=task.legacy?'Task':follow?'Follow-up':task.taskKey.startsWith('activity-')?'Activity':task.workflow?'Enrollment':task.taskKey==='prepare'?'Enrollment':'Exit';
  const date=follow?task.dueDate:task.date;
  const group=!date?'Unscheduled':date<today?'Overdue':date===today?'Today':'Future';
  return [{...task,type,date,group,label:type==='Exit'&&record.exitDraft?'Continue Exit':task.label,missing:type==='Exit'&&record.exitDraft?exitMissing(record):[]}];

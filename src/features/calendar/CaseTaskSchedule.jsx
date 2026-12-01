@@ -1,8 +1,10 @@
+import {recordLegacyAction} from './legacyTasks.js';
 import React,{useState} from 'react';
 import {workdayTasks,scheduleProblem,suggestedDate,quarterBounds,addDays,dayCapacity,taskHistory} from './workdayModel.js';
 import {dateKey} from './calendarModel.js';
-export default function CaseTaskSchedule({clients,clientId,record,onSchedule}){
+export default function CaseTaskSchedule({clients,clientId,record,onSchedule,onChange}){
  const tasks=workdayTasks(clients).filter(t=>t.clientId===clientId&&t.id===record.id&&!t.completed);
+ const [actualDate,setActualDate]=useState(dateKey()),[actionNote,setActionNote]=useState('');
  const [key,setKey]=useState(''),[date,setDate]=useState(dateKey()),[message,setMessage]=useState('');
  const task=tasks.find(t=>t.key===key)||tasks[0];
  const problem=task?scheduleProblem(clients,task,date):'',suggestion=task?suggestedDate(clients,task,date):null,bounds=task?quarterBounds(task):null;
@@ -13,6 +15,6 @@ export default function CaseTaskSchedule({clients,clientId,record,onSchedule}){
  <p>Business days only. Maximum 5 automatic tasks per day; appointments are separate.</p>{bounds&&<p>Assigned quarter: {bounds.start} – {addDays(bounds.end,-1)}</p>}
  <label className="input">Planned work date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><p>Other automatic tasks: {dayCapacity(clients,date,task.key)}/5</p>{problem&&<p>{problem}</p>}
  <div className="wd-actions">{suggestion&&suggestion!==date&&<button className="btn secondary" onClick={()=>setDate(suggestion)}>Use suggested date: {suggestion}</button>}<button className="btn primary" disabled={!!problem} onClick={()=>save(date)}>Save work date</button><button className="btn secondary" onClick={()=>save(null)}>Move to unscheduled</button></div>
- {message&&<p role="status">{message}</p>}<details><summary>History</summary>{taskHistory(task).map((h,i)=><p key={i}>{h.at} · {h.action} · {h.detail}</p>)}{!taskHistory(task).length&&<p>No recorded changes yet.</p>}</details></>}
+ {task.legacy&&<section><h3>Imported Reminder</h3><label className="input">Actual action date<input type="date" value={actualDate} onChange={e=>setActualDate(e.target.value)}/></label><label className="input">Action / reason<input value={actionNote} onChange={e=>setActionNote(e.target.value)}/></label>{['completed','dismissed'].map(status=><button className="btn" key={status} onClick={()=>{try{const next=recordLegacyAction(record,task.legacyId,{date:actualDate,note:actionNote,status});onChange(()=>next);setActionNote('');setMessage('Reminder updated. Case evidence and activities are unchanged.')}catch(e){setMessage(e.message)}}}>{status==='completed'?'Complete Reminder':'Dismiss Reminder'}</button>)}</section>}{message&&<p role="status">{message}</p>}<details><summary>History</summary>{taskHistory(task).map((h,i)=><p key={i}>{h.at} · {h.action} · {h.detail}</p>)}{!taskHistory(task).length&&<p>No recorded changes yet.</p>}</details></>}
  </div></details>;
 }

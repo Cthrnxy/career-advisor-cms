@@ -1,5 +1,5 @@
 import {validDate} from '../case/activityExit.js';
-const snapshot=r=>({taskSchedule:r.taskSchedule||{},taskHistory:r.taskHistory||[],workflowActions:r.workflowActions||[],activities:r.activities||[],followups:r.followups||[],workflow:r.workflow||null});
+const snapshot=r=>structuredClone({taskSchedule:r.taskSchedule||{},taskHistory:r.taskHistory||[],workflowActions:r.workflowActions||[],activities:r.activities||[],followups:r.followups||[],workflow:r.workflow||null});
 export function migrateWorkdayHistory(clients,at=new Date().toISOString()){
  return clients.map(c=>({...c,cases:(c.cases||[]).map(r=>{if(r.workdayMigration?.version===1)return r;const before=snapshot(r),reviews=[];
   if(!r.workflow&&!r.exit?.date)reviews.push({id:'workflow-anchor',reason:'Confirm actual registration, submission and approval dates before enabling lifecycle tasks.',status:'pending'});

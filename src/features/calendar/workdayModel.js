@@ -1,3 +1,4 @@
+import {legacyReminderTasks} from './legacyTasks.js';
 import {allocateWorkflowTasks} from './workflowTasks.js';
 import {calendarTasks,dateKey,listAppointments} from './calendarModel.js';
 import {validDate} from '../case/activityExit.js';
@@ -18,7 +19,7 @@ export function workdayTasks(clients){
  }));
  const automatic=allocateWorkflowTasks(clients,day=>![0,6].includes(asDate(day).getDay())&&!holidayName(day));
  const recorded=clients.flatMap(c=>(c.cases||[]).flatMap(r=>(r.workflowActions||[]).filter(a=>a.status==='completed').map(a=>({id:r.id,clientId:c.id,record:r,name:c.name,key:`${c.id}:${r.id}:${a.taskKey}`,taskKey:a.taskKey,label:a.kind.replaceAll('_',' '),type:'Enrollment / Exit',workflow:true,completed:true,date:a.plannedDate||a.date,completedDate:a.date}))));
- return [...pending,...completed,...automatic,...recorded];
+ return [...pending,...completed,...automatic,...recorded,...legacyReminderTasks(clients)];
 }
 export function workdayEvents(clients,personalTasks=[]){return [...workdayTasks(clients),...listAppointments(clients).map(a=>({...a,key:`appointment:${a.clientId}:${a.id}`,type:'Appointment',label:a.title||a.reason||'Appointment',completed:!!a.completed})),...personalTasks.map(t=>({...t,key:`manual:${t.id}`,type:'Task',label:t.title,name:'',manual:true,completed:!!t.completed}))]}
 export function eventsForDay(events,day){return events.filter(e=>e.date===day||e.dueDate===day).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||a.name.localeCompare(b.name))}
@@ -69,7 +70,7 @@ export function rescheduleWorkday(clients,task,day,at=new Date().toISOString()){
  return {...current.record,taskSchedule:{...current.record.taskSchedule,[task.taskKey]:day||null},taskDateReviews:{...current.record.taskDateReviews,[task.taskKey]:null},taskHistory:[...(current.record.taskHistory||[]),{taskKey:task.taskKey,at,action:day?'Rescheduled':'Moved to unscheduled',from:current.date||null,to:day||null}]};
 }
 export function taskHistory(task){
- const rows=(task.record.taskHistory||[]).filter(h=>h.taskKey===task.taskKey).map(h=>({...h,detail:`${h.from||'Unscheduled'} → ${h.to||'Unscheduled'}`}));
+ const rows=(task.record.taskHistory||[]).filter(h=>h.taskKey===task.taskKey).map(h=>({...h,detail:h.detail||`${h.from||'Unscheduled'} → ${h.to||'Unscheduled'}`}));
  if(task.type==='Follow-up')for(const h of task.record.followups?.[Number(task.taskKey.slice(9))]?.history||[])rows.push({...h,detail:h.after?.date?`Recorded date: ${h.after.date}`:'Follow-up updated'});
  if(task.taskKey==='review')for(const h of task.record.exitHistory||[])rows.push({...h,detail:'Exit record updated'});
  if(task.completed)rows.push({at:task.completedDate,action:'Completed',detail:task.label});

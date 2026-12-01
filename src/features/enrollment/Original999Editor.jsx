@@ -40,12 +40,12 @@ const Original999Editor=forwardRef(function Original999Editor({record,client,onS
  const setValue=(field,value)=>{setDraft(v=>updateOriginal(v,field,value));setReviewed({});};
  const jump=issue=>{go(issue.page);setTimeout(()=>document.getElementById('original-'+issue.key)?.focus(),0)};
  const exportPacket=async()=>{
-  setChecking(true);if(issues.length){setNotice('Resolve the listed items before exporting.');return}if(busy)return;setBusy(true);let artifactId;
-  try{const pdfBytes=await fillOriginal999(values,record);const pdf=new Blob([pdfBytes],{type:'application/pdf'});const packet=await buildCasePackage(record,fileStore,pdf);artifactId=crypto.randomUUID();await fileStore('put',artifactId,packet);
-   const next=recordSuccessfulExport({...record,fields:{...record.fields,original999:draft,schema999Version:1,reviewed999:reviewed,profile999:baseline}},{artifactId,completed:true,official:true});
+  setChecking(true);if(issues.length){setNotice('Resolve the listed items before exporting.');return}if(busy)return;setBusy(true);let artifactId,applicationId;
+  try{const pdfBytes=await fillOriginal999(values,record);const pdf=new Blob([pdfBytes],{type:'application/pdf'});applicationId=crypto.randomUUID();await fileStore('put',applicationId,pdf);const packet=await buildCasePackage(record,fileStore,pdf,{client,includeNotes:false});artifactId=crypto.randomUUID();await fileStore('put',artifactId,packet);
+   const next=recordSuccessfulExport({...record,applicationPdf:{blobKey:applicationId,exportedAt:new Date().toISOString()},fields:{...record.fields,original999:draft,schema999Version:1,reviewed999:reviewed,profile999:baseline}},{artifactId,completed:true,official:true});
    const url=URL.createObjectURL(packet),link=document.createElement('a');link.href=url;link.download=`${record.form}-${record.id}-enrollment.tar`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
    onSave(next);setSaved(JSON.stringify({draft,reviewed,baseline}));onDirtyChange?.(false);setNotice('Export package created and saved. Case is In Process until an Application Number is added.');
-  }catch(e){if(artifactId)await fileStore('delete',artifactId).catch(()=>{});setNotice('Export failed: '+e.message)}finally{setBusy(false)}
+  }catch(e){if(applicationId)await fileStore('delete',applicationId).catch(()=>{});if(artifactId)await fileStore('delete',artifactId).catch(()=>{});setNotice('Export failed: '+e.message)}finally{setBusy(false)}
  };
  const pageFields=schema.fields.filter(f=>f.page===page);const sections=[...new Set(pageFields.map(f=>f.section))];
  const isAuto=()=>false;

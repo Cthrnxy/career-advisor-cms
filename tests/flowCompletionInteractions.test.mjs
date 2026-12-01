@@ -1,0 +1,25 @@
+import {build} from 'esbuild';import {unlink} from 'node:fs/promises';import React from 'react';import {create,act} from 'react-test-renderer';import assert from 'node:assert/strict';
+const path=`tests/.flow-completion-${process.pid}.mjs`;
+await build({stdin:{contents:"export {default as Followup} from './src/features/followup/FollowupPanel.jsx'; export {default as History} from './src/features/calendar/HistoryMigration.jsx';",resolveDir:process.cwd(),loader:'jsx'},bundle:true,platform:'node',format:'esm',outfile:path,external:['react','react-dom']});
+const {Followup,History}=await import(new URL(`./.flow-completion-${process.pid}.mjs`,import.meta.url));await unlink(path);
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.window=new EventTarget();let confirms=0,accept=false;window.confirm=()=>{confirms++;return accept};
+const text=n=>typeof n==='string'?n:(n.children||[]).map(text).join('');
+let record={id:'r',form:'999',enrolled:true,exit:{date:'2026-08-01'},followups:[{date:'2026-10-01',employment:'Employed',employer:'First'}],attachments:[]},closed=0,app;const ref=React.createRef();
+const props=()=>({ref,client:{id:'c',name:'Client'},record,index:0,onClose:()=>closed++,onChange:fn=>{record=fn(record);app.update(React.createElement(Followup,props()))}});
+const button=name=>app.root.findAllByType('button').find(n=>text(n)===name);const input=label=>app.root.findAllByType('label').find(n=>text(n)===label).findByType('input');
+await act(()=>{app=create(React.createElement(Followup,props()))});
+await act(()=>button('Open Verification Form').props.onClick());assert.equal(input('Employer Name').props.value,'First');
+await act(()=>input('Employer Name').props.onChange({target:{value:'Second'}}));assert.equal(input('Employer (optional)').props.value,'Second');
+await act(()=>button('Hide Verification Form').props.onClick());await act(()=>button('Open Verification Form').props.onClick());assert.equal(input('Employer Name').props.value,'Second');
+await act(()=>input('Employer Address').props.onChange({target:{value:'123 Test Street'}}));
+await act(()=>button('Done').props.onClick());await act(()=>app.root.findByProps({'aria-label':'Close Follow-up'}).props.onClick());assert.equal(closed,0);assert.equal(confirms,1);assert.equal(ref.current.confirmLeave(),false);
+await act(()=>button('Save Follow-up').props.onClick());assert.equal(closed,1);assert.equal(record.followups[0].employer,'Second');assert.equal(record.followups[0].verificationFields.p1w11,'123 Test Street');assert.equal(record.followups[0].file,'');await act(()=>app.unmount());
+closed=0;await act(()=>{app=create(React.createElement(Followup,props()))});await act(()=>input('Short note').props.onChange({target:{value:'Called client'}}));
+await act(()=>button('Save Follow-up').props.onClick());assert.equal(closed,0);assert.match(text(app.root.findByProps({role:'alert'})),/contact attempt/);
+const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);assert.equal(event.defaultPrevented,true);
+await act(()=>button('Add Contact Attempt').props.onClick());assert.equal(record.followups[0].attempts.length,1);await act(()=>button('Open Verification Form').props.onClick());assert.equal(input('1st Attempt').props.value,record.followups[0].attempts[0].date);assert.equal(input('1st Attempt').props.readOnly,true);assert.equal(ref.current.confirmLeave(),true);await act(()=>app.unmount());
+// Imported history activates one existing task through the review UI.
+let clients=[{id:'c',name:'Client',cases:[{id:'r',form:'201',workflow:{stage:'Registered',registeredOn:'2026-01-01'},legacyWorkTasks:[{id:'l',sourceId:'old',kind:'registered_checkin',title:'Check in',status:'pending',review:'pending',date:'2026-01-16',raw:{}}]}]}];
+const historyProps=()=>({clients,onClose(){},onCase(){},onUpdate:next=>{clients=next;app.update(React.createElement(History,historyProps()))}});
+await act(()=>{app=create(React.createElement(History,historyProps()))});await act(()=>button('Activate Pending Task').props.onClick());await act(()=>input('Reason').props.onChange({target:{value:'Matched Case'}}));await act(()=>button('Confirm & Activate').props.onClick());assert.equal(clients[0].cases[0].legacyWorkTasks[0].review,'activated');assert.equal(app.root.findAllByProps({'aria-label':'Activate historical task'}).length,0);await act(()=>app.unmount());
+console.log('PASS: bidirectional Follow-up fields, collapsed draft retention, close/navigation/unload guards, attempts and history activation UI');

@@ -44,5 +44,5 @@ test('export archive includes separate original IEP bytes and the main PDF',asyn
  const data=new Uint8Array(await archive.arrayBuffer()),decoder=new TextDecoder(),entries={};
  for(let offset=0;offset<data.length;){const name=decoder.decode(data.slice(offset,offset+100)).split('\0')[0];if(!name)break;const size=parseInt(decoder.decode(data.slice(offset+124,offset+136)),8);entries[name]=decoder.decode(data.slice(offset+512,offset+512+size));offset+=512+Math.ceil(size/512)*512;}
  assert.equal(entries['application-201.pdf'],'main 201 bytes');assert.equal(entries['files/1-IEP.pdf'],'original IEP file bytes');
- assert.equal(JSON.parse(entries['manifest.json']).files[0].title,'IEP');
+ assert.equal(JSON.parse(entries['manifest.json']).files.find(f=>f.path==='files/1-IEP.pdf').title,'IEP');
 });

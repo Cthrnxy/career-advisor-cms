@@ -1,3 +1,4 @@
+import {verificationValues} from './verificationModel.js';
 import {validDate} from '../case/activityExit.js';
 import {followupCount,isFollowupComplete,getFollowupQuarterStart} from '../../caseWorkflow.js';
 export const METHODS=['Phone','Text','Email','In Person','Other'];
@@ -17,6 +18,7 @@ export function saveRound(record,index,values,now=new Date().toISOString()){
  if(file&&file!==before.file&&!record.attachments?.some(f=>f.name===file&&f.blobKey))throw Error('Choose an uploaded Case file.');
  if(file&&(record.followups||[]).some((r,i)=>i!==index&&r.file===file))throw Error('Each Follow-up round needs its own file.');
  const next={...before,...Object.fromEntries(['date','note','file','employment','employer','position','hourlyWage','weeklyHours','nextContactDate'].map(k=>[k,values[k]??'']))};
+ next.verificationFields=verificationValues({name:values.verificationFields?.p1w1||before.verificationFields?.p1w1||''},{...next,verificationFields:{...before.verificationFields,...values.verificationFields}},index);
  const snapshot=round=>Object.fromEntries(Object.entries(round).filter(([k])=>k!=='history'));
  next.history=[...(before.history||[]),{at:now,action:'Saved',before:snapshot(before),after:snapshot(next)}];
  const updated=replaceRound(record,index,next);
