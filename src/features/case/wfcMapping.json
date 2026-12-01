@@ -1,0 +1,1603 @@
+{
+  "999": {
+    "application": {},
+    "identity": {
+      "first_name": {
+        "kind": "text",
+        "keys": [
+          "p1w1"
+        ]
+      },
+      "last_name": {
+        "kind": "text",
+        "keys": [
+          "p1w2"
+        ]
+      },
+      "ssn": {
+        "kind": "ssn",
+        "keys": [
+          "p1w6",
+          "p1w7",
+          "p1w8"
+        ]
+      },
+      "date_of_birth": {
+        "kind": "date",
+        "keys": [
+          "p1w3",
+          "p1w4",
+          "p1w5"
+        ]
+      }
+    },
+    "contact": {
+      "phone": {
+        "kind": "text",
+        "keys": [
+          "p1w16",
+          "p7w2"
+        ]
+      },
+      "alternate_phone": {
+        "kind": "text",
+        "keys": [
+          "p1w17"
+        ]
+      },
+      "email": {
+        "kind": "text",
+        "keys": [
+          "p1w18",
+          "p7w3"
+        ]
+      }
+    },
+    "address": {
+      "homeless": {
+        "kind": "choice",
+        "map": {
+          "p1w9": "Yes",
+          "p1w10": "No"
+        }
+      },
+      "street": {
+        "kind": "text",
+        "keys": [
+          "p1w11"
+        ]
+      },
+      "unit": {
+        "kind": "text",
+        "keys": [
+          "p1w12"
+        ]
+      },
+      "city": {
+        "kind": "text",
+        "keys": [
+          "p1w13"
+        ]
+      },
+      "state": {
+        "kind": "text",
+        "keys": [
+          "p1w14"
+        ]
+      },
+      "postal_code": {
+        "kind": "text",
+        "keys": [
+          "p1w15"
+        ]
+      }
+    },
+    "demographics": {
+      "race_ethnicity": {
+        "kind": "multi",
+        "map": {
+          "p1w19": "American Indian or Alaskan Native",
+          "p1w20": "Asian",
+          "p1w21": "Black or African American",
+          "p1w22": "Hispanic, Latino, or Spanish",
+          "p1w23": "Middle Eastern or Northern African",
+          "p1w24": "Native Hawaiian or Other Pacific Islander",
+          "p1w25": "White"
+        }
+      },
+      "primary_language": {
+        "kind": "choice",
+        "map": {
+          "p1w26": "Chinese - Cantonese",
+          "p1w27": "Chinese - Mandarin",
+          "p1w28": "English",
+          "p1w29": "Filipino",
+          "p1w30": "Russian",
+          "p1w31": "Spanish",
+          "p1w32": "Vietnamese",
+          "p1w33": "Other Language. Please Specify"
+        }
+      },
+      "other_language": {
+        "kind": "text",
+        "keys": [
+          "p1w34"
+        ]
+      },
+      "gender": {
+        "kind": "choice",
+        "map": {
+          "p1w35": "Female",
+          "p1w36": "Male",
+          "p1w37": "Genderqueer/Gender Non-binary",
+          "p1w38": "Trans Female",
+          "p1w39": "Trans Male",
+          "p1w40": "Not Listed. Please specify"
+        }
+      },
+      "other_gender": {
+        "kind": "text",
+        "keys": [
+          "p1w41"
+        ]
+      },
+      "sexual_orientation": {
+        "kind": "choice",
+        "map": {
+          "p1w42": "Bisexual",
+          "p1w43": "Gay/Lesbian/Same-Gender-Loving",
+          "p1w44": "Questioning/Unsure",
+          "p1w45": "Straight/Heterosexual",
+          "p1w46": "Not Listed. Please specify",
+          "p1w47": "Decline to Answer"
+        }
+      },
+      "other_sexual_orientation": {
+        "kind": "text",
+        "keys": [
+          "p1w48"
+        ]
+      }
+    },
+    "additional": {
+      "military_veteran": {
+        "kind": "choice",
+        "map": {
+          "p1w49": "Yes",
+          "p1w50": "No"
+        }
+      },
+      "criminal_justice_contact": {
+        "kind": "choice",
+        "map": {
+          "p1w51": "Yes",
+          "p1w52": "No"
+        }
+      },
+      "difficulty_understanding_english": {
+        "kind": "choice",
+        "map": {
+          "p1w53": "Yes",
+          "p1w54": "No"
+        }
+      },
+      "disability": {
+        "kind": "choice",
+        "map": {
+          "p1w55": "Yes",
+          "p1w56": "No"
+        }
+      },
+      "foster_care": {
+        "kind": "choice",
+        "map": {
+          "p1w57": "Yes",
+          "p1w58": "No"
+        }
+      },
+      "single_parent": {
+        "kind": "choice",
+        "map": {
+          "p1w59": "Yes",
+          "p1w60": "No"
+        }
+      }
+    },
+    "education": {
+      "school_status": {
+        "kind": "choice",
+        "map": {
+          "p2w1": "In School, High School",
+          "p2w2": "In School, Alternative School",
+          "p2w3": "In School, Postsecondary School",
+          "p2w4": "Not in School, High School Graduate or Equivalent",
+          "p2w5": "Not in School, High School Dropout"
+        }
+      },
+      "highest_degree": {
+        "kind": "grade999"
+      }
+    },
+    "employment": {
+      "status": {
+        "kind": "choice",
+        "map": {
+          "p2w18": "Working Full Time",
+          "p2w19": "Working Part Time",
+          "p2w20": "Not Working",
+          "p2w21": "Never Worked",
+          "p2w22": "Other (such as working as a contractor or temporary employee)"
+        }
+      },
+      "hourly_wage": {
+        "kind": "text",
+        "keys": [
+          "p2w26"
+        ]
+      },
+      "seeking_full_time_if_part_time": {
+        "kind": "choice",
+        "map": {
+          "p2w23": "Yes",
+          "p2w24": "No",
+          "p2w25": "Not Applicable"
+        }
+      }
+    },
+    "income_benefits": {
+      "family_size": {
+        "kind": "text",
+        "keys": [
+          "p2w27"
+        ]
+      },
+      "annual_family_income": {
+        "kind": "text",
+        "keys": [
+          "p2w28"
+        ]
+      },
+      "public_benefits": {
+        "kind": "multi",
+        "map": {
+          "p2w29": "CalFresh",
+          "p2w30": "CalWorks",
+          "p2w31": "Other Cash Assistance Program",
+          "p2w32": "Medi-Cal",
+          "p2w33": "Social Security Disability Insurance (SSDI)",
+          "p2w34": "Supplemental Security Income (SSI)"
+        }
+      }
+    },
+    "_required": {
+      "application.application_date": "Application Date",
+      "identity.date_of_birth": "Date of Birth",
+      "address.homeless": "Homeless status",
+      "address.street": "Street Address",
+      "address.city": "City",
+      "address.state": "State",
+      "address.postal_code": "ZIP",
+      "demographics.race_ethnicity": "Race/Ethnicity",
+      "demographics.primary_language": "Primary Language Spoken at Home",
+      "demographics.gender": "Gender",
+      "demographics.sexual_orientation": "Sexual Orientation/Identity",
+      "additional.military_veteran": "Military or veteran status",
+      "additional.difficulty_understanding_english": "Difficulty understanding English",
+      "additional.criminal_justice_contact": "Criminal justice contact",
+      "additional.disability": "Disability status",
+      "additional.foster_care": "Foster-care status",
+      "additional.single_parent": "Single-parent status",
+      "education.school_status": "School Status",
+      "education.highest_degree": "Highest Degree or Grade Completed",
+      "employment.status": "Employment Status",
+      "employment.seeking_full_time_if_part_time": "Seeking full-time employment",
+      "income_benefits.family_size": "Family Size",
+      "income_benefits.annual_family_income": "Estimated annual family income",
+      "income_benefits.public_benefits": "Receiving Public Benefits Assistance"
+    }
+  },
+  "201": {
+    "application": {
+      "application_type": {
+        "kind": "choice",
+        "map": {
+          "p1w2": "Adult Application",
+          "p1w3": "Dislocated Worker Application",
+          "p3w2": "Adult Application",
+          "p3w3": "Dislocated Worker Application",
+          "p3w4": "Youth Application"
+        }
+      },
+      "funding_source": {
+        "kind": "constant",
+        "value": "WIOA Only"
+      }
+    },
+    "identity": {
+      "first_name": {
+        "kind": "text",
+        "keys": [
+          "p3w7"
+        ]
+      },
+      "last_name": {
+        "kind": "text",
+        "keys": [
+          "p3w8"
+        ]
+      },
+      "date_of_birth": {
+        "kind": "date",
+        "keys": [
+          "p8w6",
+          "p8w7",
+          "p8w8"
+        ]
+      },
+      "ssn": {
+        "kind": "ssn",
+        "keys": [
+          "p3w9"
+        ]
+      }
+    },
+    "contact": {
+      "phone": {
+        "kind": "text",
+        "keys": [
+          "p3w20"
+        ]
+      },
+      "extension": {
+        "kind": "text",
+        "keys": [
+          "p3w21"
+        ]
+      },
+      "email": {
+        "kind": "text",
+        "keys": [
+          "p3w33"
+        ]
+      },
+      "phone_type": {
+        "kind": "choice",
+        "map": {
+          "p3w22": "Cell/Mobile Phone",
+          "p3w23": "Relatives Phone",
+          "p3w24": "Work Phone",
+          "p3w25": "Not identified",
+          "p3w26": "Home",
+          "p3w27": "Other"
+        }
+      },
+      "phone_mode": {
+        "kind": "choice",
+        "map": {
+          "p3w29": "Voice",
+          "p3w30": "TTY",
+          "p3w31": "Voice/TTY",
+          "p3w32": "Videophone"
+        }
+      }
+    },
+    "address": {
+      "residential_street": {
+        "kind": "text",
+        "keys": [
+          "p3w10"
+        ]
+      },
+      "residential_unit": {
+        "kind": "text",
+        "keys": [
+          "p3w11"
+        ]
+      },
+      "city": {
+        "kind": "text",
+        "keys": [
+          "p3w12"
+        ]
+      },
+      "state": {
+        "kind": "text",
+        "keys": [
+          "p3w13"
+        ]
+      },
+      "postal_code": {
+        "kind": "text",
+        "keys": [
+          "p3w14"
+        ]
+      },
+      "county": {
+        "kind": "county",
+        "keys": [
+          "p3w15"
+        ]
+      },
+      "mailing_street": {
+        "kind": "text",
+        "keys": [
+          "p3w35"
+        ]
+      },
+      "mailing_unit": {
+        "kind": "text",
+        "keys": [
+          "p3w36"
+        ]
+      },
+      "mailing_city": {
+        "kind": "text",
+        "keys": [
+          "p3w37"
+        ]
+      },
+      "mailing_state": {
+        "kind": "text",
+        "keys": [
+          "p3w38"
+        ]
+      },
+      "mailing_postal_code": {
+        "kind": "text",
+        "keys": [
+          "p3w39"
+        ]
+      },
+      "mailing_county": {
+        "kind": "county",
+        "keys": [
+          "p3w40"
+        ]
+      },
+      "same_mailing": {
+        "kind": "choice",
+        "map": {
+          "p3w34": "Yes"
+        }
+      },
+      "public_housing": {
+        "kind": "choice",
+        "map": {
+          "p3w16": "Yes",
+          "p3w17": "No"
+        }
+      },
+      "section_8_housing": {
+        "kind": "choice",
+        "map": {
+          "p3w18": "Yes",
+          "p3w19": "No"
+        }
+      }
+    },
+    "demographics": {
+      "sex_at_birth": {
+        "kind": "choice",
+        "map": {
+          "p3w41": "Male",
+          "p3w42": "Female",
+          "p3w43": "Did Not Self-identify"
+        }
+      },
+      "gender": {
+        "kind": "choice",
+        "map": {
+          "p3w44": "Male",
+          "p3w45": "Female",
+          "p3w46": "Did Not Self-identify (Unspecified)",
+          "p3w47": "Genderqueer/Gender Non-binary",
+          "p3w48": "Trans Female",
+          "p3w49": "Trans Male",
+          "p3w50": "Not Listed. Please Specify in Box Below"
+        }
+      },
+      "other_gender": {
+        "kind": "text",
+        "keys": [
+          "p3w51"
+        ]
+      },
+      "sexual_orientation": {
+        "kind": "choice",
+        "map": {
+          "p3w52": "Straight/Heterosexual",
+          "p3w53": "Gay/Lesbian/Same-Gender-Loving",
+          "p3w54": "Bisexual",
+          "p3w55": "Questioning/Unsure",
+          "p3w56": "Not Listed: Please specify",
+          "p3w58": "Decline to Answer"
+        }
+      },
+      "other_sexual_orientation": {
+        "kind": "text",
+        "keys": [
+          "p3w57"
+        ]
+      },
+      "hispanic": {
+        "kind": "choice",
+        "map": {
+          "p3w70": "Yes",
+          "p3w71": "No",
+          "p3w72": "Information Not Provided"
+        }
+      },
+      "hawaiian_native": {
+        "kind": "choice",
+        "map": {
+          "p3w73": "Yes",
+          "p3w74": "No",
+          "p3w75": "Information Not Provided"
+        }
+      },
+      "races": {
+        "kind": "choice",
+        "map": {
+          "p3w76": "White",
+          "p3w79": "African American/Black",
+          "p3w77": "American Indian/Alaskan Native",
+          "p3w80": "Asian",
+          "p3w78": "Hawaiian/Other Pacific Islander",
+          "p3w81": "I do not wish to answer."
+        },
+        "array": true
+      },
+      "ethnicities": {
+        "kind": "multi",
+        "map": {
+          "p3w82": "Indian",
+          "p3w88": "Pakistani",
+          "p3w94": "Bangladesh",
+          "p3w83": "Sri Lankan",
+          "p3w89": "Nepalese",
+          "p3w95": "Sikkimese",
+          "p3w84": "Bhutanese",
+          "p3w90": "Japanese",
+          "p3w96": "Chinese",
+          "p3w85": "Korean",
+          "p3w91": "Malaysian",
+          "p3w97": "Thai",
+          "p3w86": "Laotian",
+          "p3w92": "Cambodian",
+          "p3w98": "Vietnamese",
+          "p3w87": "Other Asian",
+          "p3w93": "Filipino",
+          "p3w99": "Hawaiian/part Hawaiian",
+          "p3w103": "Samoan",
+          "p3w100": "Micronesian",
+          "p3w104": "Palauan",
+          "p3w101": "Marshallese",
+          "p3w105": "Guamanian",
+          "p3w102": "Other Pacific Islander"
+        }
+      },
+      "primarily_non_english": {
+        "kind": "choice",
+        "map": {
+          "p4w1": "Yes",
+          "p4w2": "No"
+        }
+      },
+      "primary_language": {
+        "kind": "choice",
+        "map": {
+          "p4w3": "American Sign",
+          "p4w4": "Amharic",
+          "p4w5": "Apache",
+          "p4w6": "Arabic",
+          "p4w7": "Bengali",
+          "p4w8": "Chinese",
+          "p4w10": "French",
+          "p4w11": "German",
+          "p4w12": "Greek",
+          "p4w13": "Haitian Creole",
+          "p4w14": "Hindi",
+          "p4w15": "Hopi",
+          "p4w16": "Italian",
+          "p4w17": "Japanese",
+          "p4w18": "Korean",
+          "p4w19": "Latin",
+          "p4w20": "Malay",
+          "p4w21": "Navajo",
+          "p4w22": "Persian",
+          "p4w23": "Polish",
+          "p4w24": "Portuguese",
+          "p4w25": "Pueblo",
+          "p4w26": "Russian",
+          "p4w27": "Spanish",
+          "p4w28": "Tagalog",
+          "p4w29": "Tewa",
+          "p4w30": "Thai",
+          "p4w31": "Tiwa",
+          "p4w32": "Towa",
+          "p4w33": "Turkish",
+          "p4w34": "Urdu",
+          "p4w35": "Vietnamese",
+          "p4w36": "Yiddish",
+          "p4w37": "Zuni",
+          "p4w9": "Other Language"
+        }
+      }
+    },
+    "citizenship": {
+      "selective_service": {
+        "kind": "choice",
+        "map": {
+          "p3w59": "Yes",
+          "p3w60": "No",
+          "p3w61": "Documented exemption from registration",
+          "p3w62": "Not applicable"
+        }
+      },
+      "status": {
+        "kind": "choice",
+        "map": {
+          "p3w63": "Citizen of U.S. or U.S. Territory",
+          "p3w64": "Alien/Refugee Lawfully Admitted to U.S.",
+          "p3w65": "U.S. Permanent Resident"
+        }
+      },
+      "alien_registration_number": {
+        "kind": "text",
+        "keys": [
+          "p3w66"
+        ]
+      },
+      "alien_expiration_date": {
+        "kind": "date",
+        "keys": [
+          "p3w67",
+          "p3w68",
+          "p3w69"
+        ]
+      }
+    },
+    "disability": {
+      "status": {
+        "kind": "choice",
+        "map": {
+          "p8w10": "Yes",
+          "p8w11": "No"
+        }
+      },
+      "categories": {
+        "kind": "multi",
+        "map": {
+          "p8w12": "Physical/Chronic Health Condition",
+          "p8w14": "Physical/Mobility Impairment",
+          "p8w16": "Mental or Psychiatric Disability",
+          "p8w18": "Vision-related Disability",
+          "p8w13": "Hearing related Disability",
+          "p8w15": "Learning Disability",
+          "p8w17": "Cognitive/Intellectual Disability",
+          "p8w19": "Participant did not disclose type of disability"
+        }
+      },
+      "sdda": {
+        "kind": "choice",
+        "map": {
+          "p8w20": "SDDA",
+          "p8w21": "No",
+          "p8w22": "Unknown"
+        }
+      },
+      "lsmha": {
+        "kind": "choice",
+        "map": {
+          "p8w23": "LSMHA",
+          "p8w24": "No",
+          "p8w25": "Unknown"
+        }
+      },
+      "hcbs": {
+        "kind": "choice",
+        "map": {
+          "p8w26": "HCBS Waiver",
+          "p8w27": "No",
+          "p8w28": "Unknown"
+        }
+      },
+      "work_setting": {
+        "kind": "choice",
+        "map": {
+          "p8w29": "Competitive Integrated Employment",
+          "p8w33": "Individual Supported Employment",
+          "p8w30": "Group Supported Employment",
+          "p8w34": "Sheltered Workshop",
+          "p8w31": "Combination of two or more settings",
+          "p8w32": "Not Employed",
+          "p8w35": "Unknown"
+        }
+      },
+      "customized_employment_services": {
+        "kind": "choice",
+        "map": {
+          "p8w36": "Discovery assessment services",
+          "p8w39": "Development of a customized employment search plan",
+          "p8w37": "Employer negotiation services",
+          "p8w40": "Secured employment as a result of receiving customized employment services and received extended support services",
+          "p8w38": "No CFS Services",
+          "p8w41": "Unknown"
+        }
+      },
+      "financial_capability": {
+        "kind": "choice",
+        "map": {
+          "p8w42": "Benefit Planning Services",
+          "p8w45": "Financial capability/asset Services",
+          "p8w43": "Benefit planning services and financial capability/asset development Services",
+          "p8w44": "No",
+          "p8w46": "Unknown"
+        }
+      },
+      "section_504_plan": {
+        "kind": "choice",
+        "map": {
+          "p8w47": "Yes",
+          "p8w51": "No",
+          "p8w52": "Unknown"
+        }
+      },
+      "received_vr_services": {
+        "kind": "choice",
+        "map": {
+          "p8w48": "Yes",
+          "p8w49": "No",
+          "p8w50": "Unknown"
+        }
+      }
+    },
+    "farmworker": {
+      "status": {
+        "kind": "choice",
+        "map": {
+          "p4w39": "Farmworker",
+          "p4w40": "Migrant",
+          "p4w41": "Migrant Farmworker",
+          "p4w42": "No"
+        }
+      },
+      "eligible_wioa_167": {
+        "kind": "choice",
+        "map": {
+          "p4w43": "Yes",
+          "p4w44": "No"
+        }
+      },
+      "industry": {
+        "kind": "choice",
+        "map": {
+          "p4w45": "Agricultural Production and Services",
+          "p4w46": "Food Processing Establishments"
+        }
+      },
+      "migrant_seasonal_status": {
+        "kind": "choice",
+        "map": {
+          "p4w47": "1 - Seasonal Farmworker",
+          "p4w48": "2 - Migrant and Seasonal Farmworker",
+          "p4w49": "3 - A dependent of a seasonal or migrant and seasonal farmworker",
+          "p4w50": "0 - No"
+        }
+      }
+    },
+    "veteran": {
+      "status": {
+        "kind": "choice",
+        "map": {
+          "p4w51": "Yes <= 180 days",
+          "p4w52": "Yes, Eligible Veteran",
+          "p4w53": "Yes, Other Eligible Person",
+          "p4w54": "No"
+        }
+      },
+      "active_duty_spouse": {
+        "kind": "choice",
+        "map": {
+          "p4w55": "Yes",
+          "p4w56": "No"
+        }
+      },
+      "transitioning_service_member": {
+        "kind": "choice",
+        "map": {
+          "p4w57": "Yes",
+          "p4w58": "No"
+        }
+      },
+      "transition_type": {
+        "kind": "choice",
+        "map": {
+          "p4w59": "Not Applicable",
+          "p4w60": "Within 24 months of retirement",
+          "p4w61": "Within 12 months of discharge"
+        }
+      },
+      "estimated_discharge_date": {
+        "kind": "date",
+        "keys": [
+          "p4w62",
+          "p4w63",
+          "p4w64"
+        ]
+      },
+      "served_more_than_one_tour": {
+        "kind": "choice",
+        "map": {
+          "p4w65": "Yes",
+          "p4w66": "No"
+        }
+      },
+      "service_begin_date_1": {
+        "kind": "date",
+        "keys": [
+          "p4w67",
+          "p4w68",
+          "p4w69"
+        ]
+      },
+      "service_end_date_1": {
+        "kind": "date",
+        "keys": [
+          "p4w73",
+          "p4w74",
+          "p4w75"
+        ]
+      },
+      "service_begin_date_2": {
+        "kind": "date",
+        "keys": [
+          "p4w70",
+          "p4w71",
+          "p4w72"
+        ]
+      },
+      "service_end_date_2": {
+        "kind": "date",
+        "keys": [
+          "p4w76",
+          "p4w77",
+          "p4w78"
+        ]
+      },
+      "campaign_veteran": {
+        "kind": "choice",
+        "map": {
+          "p4w79": "Yes",
+          "p4w80": "No"
+        }
+      },
+      "disabled_veteran": {
+        "kind": "choice",
+        "map": {
+          "p8w53": "Yes, Disabled",
+          "p8w54": "Yes, Special Disabled (greater than 30%)",
+          "p8w55": "No"
+        }
+      },
+      "post_911_veteran": {
+        "kind": "choice",
+        "map": {
+          "p4w88": "Yes",
+          "p4w89": "No"
+        }
+      },
+      "recently_separated": {
+        "kind": "choice",
+        "map": {
+          "p4w81": "Yes",
+          "p4w82": "No"
+        }
+      },
+      "separation_date": {
+        "kind": "date",
+        "keys": [
+          "p4w83",
+          "p4w84",
+          "p4w85"
+        ]
+      },
+      "homeless_veteran": {
+        "kind": "choice",
+        "map": {
+          "p4w86": "Yes",
+          "p4w87": "No"
+        }
+      },
+      "vocational_rehab": {
+        "kind": "choice",
+        "map": {
+          "p8w56": "Yes",
+          "p8w57": "No",
+          "p8w58": "Unknown"
+        }
+      },
+      "tap_workshop": {
+        "kind": "choice",
+        "map": {
+          "p4w90": "Yes",
+          "p4w91": "No"
+        }
+      }
+    },
+    "employment": {
+      "status": {
+        "kind": "choice",
+        "map": {
+          "p4w96": "Employed",
+          "p4w97": "Employed, but received notice of termination of employment or military separation",
+          "p4w98": "Not Employed"
+        }
+      },
+      "weeks_unemployed": {
+        "kind": "text",
+        "keys": [
+          "p4w99"
+        ]
+      },
+      "unemployed_27_weeks": {
+        "kind": "choice",
+        "map": {
+          "p4w100": "Yes",
+          "p4w105": "No"
+        }
+      },
+      "hourly_wage": {
+        "kind": "text",
+        "keys": [
+          "p4w101"
+        ]
+      },
+      "underemployed": {
+        "kind": "choice",
+        "map": {
+          "p4w102": "Yes",
+          "p4w103": "No",
+          "p4w104": "Not Applicable"
+        }
+      },
+      "lacks_advancement": {
+        "kind": "choice",
+        "map": {
+          "p5w24": "Yes",
+          "p5w25": "No"
+        }
+      }
+    },
+    "layoff": {
+      "unemployment_compensation": {
+        "kind": "choice",
+        "map": {
+          "p5w1": "Yes, Claimant, referred by WPRS",
+          "p5w2": "Yes, Claimant, not referred by WPRS",
+          "p5w3": "Yes, Exhaustee of benefits",
+          "p5w4": "No, Neither Claimant nor Exhaustee",
+          "p5w5": "Not Applicable"
+        }
+      },
+      "reason": {
+        "kind": "choice",
+        "map": {
+          "p5w6": "Category 1",
+          "p5w7": "Category 2",
+          "p5w8": "Category 3",
+          "p5w9": "Category 4",
+          "p5w10": "Category 5",
+          "p5w11": "Category 6",
+          "p5w12": "Category 7",
+          "p5w13": "Category 8",
+          "p5w14": "None of the above"
+        }
+      },
+      "ui_referred_by": {
+        "kind": "choice",
+        "map": {
+          "p5w15": "WPRS",
+          "p5w16": "REA",
+          "p5w17": "RESEA",
+          "p5w18": "Not Applicable"
+        }
+      },
+      "claimant_exempt_work_search": {
+        "kind": "choice",
+        "map": {
+          "p5w19": "Yes",
+          "p5w20": "No"
+        }
+      },
+      "claimant_exempt_date": {
+        "kind": "date",
+        "keys": [
+          "p5w21",
+          "p5w22",
+          "p5w23"
+        ]
+      },
+      "termination_notice": {
+        "kind": "choice",
+        "map": {
+          "p5w26": "Yes",
+          "p5w27": "No"
+        }
+      },
+      "projected_date": {
+        "kind": "date",
+        "keys": [
+          "p5w28",
+          "p5w29",
+          "p5w30"
+        ]
+      },
+      "actual_date": {
+        "kind": "date",
+        "keys": [
+          "p5w31",
+          "p5w32",
+          "p5w33"
+        ]
+      },
+      "rapid_response_orientation": {
+        "kind": "choice",
+        "map": {
+          "p5w34": "Yes",
+          "p5w35": "No"
+        }
+      },
+      "rapid_response_date": {
+        "kind": "date",
+        "keys": [
+          "p5w36",
+          "p5w37",
+          "p5w38"
+        ]
+      },
+      "rapid_response_number": {
+        "kind": "text",
+        "keys": [
+          "p5w39"
+        ]
+      },
+      "employer": {
+        "kind": "text",
+        "keys": [
+          "p5w40"
+        ]
+      },
+      "hourly_wage": {
+        "kind": "text",
+        "keys": [
+          "p5w41"
+        ]
+      },
+      "employer_address_1": {
+        "kind": "text",
+        "keys": [
+          "p5w42"
+        ]
+      },
+      "employer_address_2": {
+        "kind": "text",
+        "keys": [
+          "p5w43"
+        ]
+      },
+      "employer_city": {
+        "kind": "text",
+        "keys": [
+          "p5w44"
+        ]
+      },
+      "employer_state": {
+        "kind": "text",
+        "keys": [
+          "p5w45"
+        ]
+      },
+      "employer_zip": {
+        "kind": "text",
+        "keys": [
+          "p5w46"
+        ]
+      },
+      "industry": {
+        "kind": "text",
+        "keys": [
+          "p5w47"
+        ]
+      },
+      "naics_code": {
+        "kind": "text",
+        "keys": [
+          "p5w48"
+        ]
+      },
+      "occupation_title": {
+        "kind": "text",
+        "keys": [
+          "p5w49"
+        ]
+      },
+      "onet_code": {
+        "kind": "text",
+        "keys": [
+          "p5w50"
+        ]
+      },
+      "declining_occupation": {
+        "kind": "choice",
+        "map": {
+          "p5w51": "Yes",
+          "p5w52": "No"
+        }
+      }
+    },
+    "education": {
+      "school_status": {
+        "kind": "choice",
+        "map": {
+          "p6w1": "In-school, High School or less",
+          "p6w4": "In-school, Alternative School",
+          "p6w6": "In-school, Postsecondary School",
+          "p6w2": "Not attending school, or H.S. Dropout",
+          "p6w5": "Not attending school, H.S. Graduate or has a recognized equivalent.",
+          "p6w3": "Not attending school; within age of compulsory school attendance."
+        }
+      },
+      "highest_school_grade": {
+        "kind": "choice",
+        "map": {
+          "p6w7": "1st Grade Completed",
+          "p6w8": "2nd Grade Completed",
+          "p6w9": "3rd Grade Completed",
+          "p6w10": "4th Grade Completed",
+          "p6w11": "5th Grade Completed",
+          "p6w12": "6th Grade Completed",
+          "p6w13": "7th Grade Completed",
+          "p6w14": "8th Grade Completed",
+          "p6w15": "9th Grade Completed",
+          "p6w16": "10th Grade Completed",
+          "p6w17": "11th Grade Completed",
+          "p6w18": "12th Grade Completed",
+          "p6w19": "00 - No School Grade Completed"
+        }
+      },
+      "highest_education_level": {
+        "kind": "choice",
+        "map": {
+          "p8w59": "1 - Attained secondary school diploma",
+          "p8w60": "2 - Attained a secondary school equivalency",
+          "p8w61": "3 - Participant with a disability received a certificate of attendance/completion as a result of successfully completing an Individualized Education Program (IEP)",
+          "p8w62": "4 - Completed one or more years of postsecondary education",
+          "p8w63": "5 - Attained a postsecondary technical or vocational certificate (non-degree)",
+          "p8w64": "6 - Attained an Associate\u2019s degree",
+          "p8w65": "7 - Attained a Bachelor\u2019s degree",
+          "p8w66": "8 - Attained a degree beyond a Bachelor\u2019s degree",
+          "p8w67": "0 - No educational level completed"
+        }
+      },
+      "highest_grade": {
+        "kind": "choice",
+        "map": {
+          "p8w59": "Attained High School Diploma",
+          "p8w60": "Attained GED or Equivalent",
+          "p8w61": "Attained Certificate of Attendance/Completion",
+          "p8w62": "1 yr of college, or full-time technical or vocational school years completed",
+          "p8w63": "Attained Other Post-Secondary Degree or Certification",
+          "p8w64": "Attained Associate's Diploma or Degree",
+          "p8w65": "Bachelor\u2019s degree or equivalent",
+          "p8w66": "Education beyond a Bachelor\u2019s degree",
+          "p8w67": "No School Grades Completed"
+        }
+      },
+      "high_school_diploma": {
+        "kind": "choice",
+        "map": {
+          "p6w20": "Yes",
+          "p6w21": "No"
+        }
+      },
+      "attending_any_school": {
+        "kind": "choice",
+        "map": {
+          "p6w22": "Yes",
+          "p6w24": "No"
+        }
+      },
+      "enrolled_in_education": {
+        "kind": "choice",
+        "map": {
+          "p6w23": "Yes",
+          "p6w92": "No"
+        }
+      },
+      "most_recent_secondary_date": {
+        "kind": "date",
+        "keys": [
+          "p6w25",
+          "p6w26",
+          "p6w27"
+        ]
+      },
+      "within_compulsory_age": {
+        "kind": "choice",
+        "map": {
+          "p6w28": "Yes",
+          "p6w29": "No"
+        }
+      }
+    },
+    "barriers": {
+      "displaced_homemaker": {
+        "kind": "choice",
+        "map": {
+          "p6w30": "Yes",
+          "p6w31": "No"
+        }
+      },
+      "english_language_learner": {
+        "kind": "choice",
+        "map": {
+          "p8w68": "Yes",
+          "p8w69": "No"
+        }
+      },
+      "single_parent": {
+        "kind": "choice",
+        "map": {
+          "p8w72": "Yes",
+          "p8w73": "No"
+        }
+      },
+      "homeless": {
+        "kind": "choice",
+        "map": {
+          "p6w32": "Yes",
+          "p6w35": "No"
+        }
+      },
+      "offender": {
+        "kind": "choice",
+        "map": {
+          "p6w33": "Yes",
+          "p6w71": "No"
+        }
+      },
+      "poor_work_history": {
+        "kind": "choice",
+        "map": {
+          "p6w34": "Yes",
+          "p6w72": "No"
+        }
+      },
+      "lacks_transportation": {
+        "kind": "choice",
+        "map": {
+          "p6w36": "Yes",
+          "p6w37": "No"
+        }
+      },
+      "suspended_license": {
+        "kind": "choice",
+        "map": {
+          "p6w38": "Yes",
+          "p6w39": "No"
+        }
+      },
+      "lacks_childcare": {
+        "kind": "choice",
+        "map": {
+          "p6w40": "Yes",
+          "p6w41": "No"
+        }
+      },
+      "lacks_healthcare": {
+        "kind": "choice",
+        "map": {
+          "p6w42": "Yes",
+          "p6w43": "No"
+        }
+      },
+      "spousal_abuse_victim": {
+        "kind": "choice",
+        "map": {
+          "p6w44": "Yes",
+          "p6w45": "No"
+        }
+      },
+      "substance_abuse": {
+        "kind": "choice",
+        "map": {
+          "p6w46": "Yes",
+          "p6w51": "No"
+        }
+      },
+      "youth_incarcerated_parent": {
+        "kind": "choice",
+        "map": {
+          "p6w52": "Yes",
+          "p6w54": "No"
+        }
+      },
+      "cultural_barriers": {
+        "kind": "choice",
+        "map": {
+          "p6w55": "Yes",
+          "p6w68": "No"
+        }
+      },
+      "governor_special": {
+        "kind": "choice",
+        "map": {
+          "p6w56": "Yes",
+          "p6w93": "No"
+        }
+      },
+      "additional_priorities": {
+        "kind": "choice",
+        "map": {
+          "p6w57": "Yes",
+          "p6w73": "No"
+        }
+      },
+      "adult_education_services": {
+        "kind": "choice",
+        "map": {
+          "p6w58": "Yes",
+          "p6w74": "No"
+        }
+      },
+      "youthbuild_services": {
+        "kind": "choice",
+        "map": {
+          "p6w59": "Yes",
+          "p6w76": "No"
+        }
+      },
+      "job_corps_services": {
+        "kind": "choice",
+        "map": {
+          "p6w61": "Yes",
+          "p6w78": "No"
+        }
+      },
+      "vocational_education_services": {
+        "kind": "choice",
+        "map": {
+          "p6w62": "Yes",
+          "p6w80": "No"
+        }
+      },
+      "runaway": {
+        "kind": "choice",
+        "map": {
+          "p6w63": "Yes",
+          "p6w82": "No"
+        }
+      },
+      "foster_child": {
+        "kind": "choice",
+        "map": {
+          "p6w69": "Yes",
+          "p6w70": "No"
+        }
+      },
+      "basic_skills_deficient": {
+        "kind": "choice",
+        "map": {
+          "p8w70": "Yes",
+          "p8w71": "No"
+        }
+      },
+      "gang_status": {
+        "kind": "choice",
+        "map": {
+          "p6w47": "N/A",
+          "p6w48": "Gang Member",
+          "p6w49": "Gang Involved",
+          "p6w50": "At Risk Gang Involvement"
+        }
+      },
+      "parolee_number": {
+        "kind": "text",
+        "keys": [
+          "p6w53"
+        ]
+      },
+      "youthbuild_grant_number": {
+        "kind": "text",
+        "keys": [
+          "p6w60"
+        ]
+      },
+      "iep_status": {
+        "kind": "choice",
+        "map": {
+          "p8w74": "1 - Current IEP",
+          "p8w75": "2 - Previous IEP",
+          "p8w76": "0 -Not applicable"
+        }
+      }
+    },
+    "benefits": {
+      "tanf": {
+        "kind": "choice",
+        "map": {
+          "p7w1": "Yes",
+          "p7w2": "No"
+        }
+      },
+      "tanf_within_two_years": {
+        "kind": "choice",
+        "map": {
+          "p7w6": "Yes",
+          "p7w7": "No"
+        }
+      },
+      "ssi": {
+        "kind": "choice",
+        "map": {
+          "p8w79": "Yes",
+          "p8w80": "No"
+        }
+      },
+      "ssdi": {
+        "kind": "choice",
+        "map": {
+          "p8w81": "Yes",
+          "p8w82": "No"
+        }
+      },
+      "refugee_cash": {
+        "kind": "choice",
+        "map": {
+          "p7w9": "Yes",
+          "p7w10": "No"
+        }
+      },
+      "general_assistance": {
+        "kind": "choice",
+        "map": {
+          "p7w14": "Yes",
+          "p7w15": "No"
+        }
+      },
+      "snap": {
+        "kind": "choice",
+        "map": {
+          "p7w19": "Yes",
+          "p7w20": "No"
+        }
+      },
+      "snap_services": {
+        "kind": "choice",
+        "map": {
+          "p7w21": "Yes",
+          "p7w22": "No"
+        }
+      },
+      "pell_award": {
+        "kind": "choice",
+        "map": {
+          "p7w24": "Yes",
+          "p7w25": "No"
+        }
+      },
+      "tanf_recipient": {
+        "kind": "choice",
+        "map": {
+          "p7w3": "1 - Applicant",
+          "p7w4": "2 - Family Member",
+          "p7w5": "9 - Not applicable"
+        }
+      },
+      "ssi_recipient": {
+        "kind": "choice",
+        "map": {
+          "p8w83": "1 - Applicant",
+          "p8w84": "2 - Family Member",
+          "p8w85": "9 - Not applicable"
+        }
+      },
+      "refugee_cash_recipient": {
+        "kind": "choice",
+        "map": {
+          "p7w11": "1 - Applicant",
+          "p7w12": "2 - Family Member",
+          "p7w13": "9 - Not applicable"
+        }
+      },
+      "general_assistance_recipient": {
+        "kind": "choice",
+        "map": {
+          "p7w16": "1 - Applicant",
+          "p7w17": "2 - Family Member",
+          "p7w18": "9 - Not applicable"
+        }
+      },
+      "ticket_to_work": {
+        "kind": "choice",
+        "map": {
+          "p8w86": "Yes",
+          "p8w87": "No",
+          "p8w88": "Unknown"
+        }
+      }
+    },
+    "income": {
+      "youth_requires_additional_assistance": {
+        "kind": "choice",
+        "map": {
+          "p7w26": "Yes",
+          "p7w27": "No"
+        }
+      },
+      "youth_facing_serious_barriers": {
+        "kind": "constant",
+        "value": "No"
+      },
+      "family_size": {
+        "kind": "text",
+        "keys": [
+          "p7w28"
+        ]
+      },
+      "annual_family_income": {
+        "kind": "text",
+        "keys": [
+          "p7w31"
+        ]
+      },
+      "low_income": {
+        "kind": "choice",
+        "map": {
+          "p7w32": "Yes",
+          "p7w33": "No"
+        }
+      }
+    },
+    "participation": {
+      "employment_status": {
+        "kind": "choice",
+        "map": {
+          "p4w96": "Employed",
+          "p4w97": "Employed, but received notice of termination of employment or military separation",
+          "p4w98": "Not Employed"
+        }
+      }
+    },
+    "_required": {
+      "application.application_date": "Application Date",
+      "application.application_type": "Application Type",
+      "identity.first_name": "First Name",
+      "identity.last_name": "Last Name",
+      "identity.ssn": "Social Security Number",
+      "identity.date_of_birth": "Date of Birth",
+      "address.residential_street": "Residential Address",
+      "address.city": "City",
+      "address.state": "State",
+      "address.postal_code": "ZIP",
+      "address.county": "County",
+      "contact.phone": "Phone Number",
+      "contact.phone_type": "Phone Type",
+      "demographics.sex_at_birth": "Sex at Birth",
+      "demographics.gender": "Gender",
+      "citizenship.selective_service": "Selective Service",
+      "citizenship.status": "Citizenship",
+      "demographics.hispanic": "Hispanic",
+      "demographics.races": "Race",
+      "disability.status": "Disability Status",
+      "farmworker.migrant_seasonal_status": "Migrant/Seasonal Farmworker Status",
+      "education.school_status": "School Status",
+      "education.highest_school_grade": "Highest School Grade",
+      "education.highest_education_level": "Highest Education Level",
+      "barriers.homeless": "Homeless Status",
+      "income.family_size": "Family Size",
+      "income.annual_family_income": "Annual Family Income"
+    }
+  }
+}

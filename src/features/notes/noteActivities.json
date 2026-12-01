@@ -1,0 +1,236 @@
+{
+  "NJC": {
+    "sections": [],
+    "activities": {
+      "Eligibility and enrollment": {
+        "category": "Enrollment"
+      },
+      "Career goal and job-search plan": {
+        "category": "Enrollment"
+      },
+      "Job-search assistance": {
+        "category": "Job search"
+      },
+      "Employer contact and interview preparation": {
+        "category": "Job search"
+      },
+      "Employment start": {
+        "category": "Employment"
+      },
+      "Employment verification requested": {
+        "category": "Documents"
+      },
+      "Exit after employment": {
+        "category": "Exit"
+      },
+      "Quarterly follow-up": {
+        "category": "Follow-up"
+      }
+    }
+  },
+  "HHA": {
+    "sections": [
+      "Intake and Enrollment",
+      "Training Participation",
+      "Credential and Licensing",
+      "Job Search and Placement",
+      "Employment Verification and Exit",
+      "Quarterly Follow-ups"
+    ],
+    "activities": {
+      "Initial HHA assessment": {
+        "section": "Intake and Enrollment",
+        "category": "Intake"
+      },
+      "Eligibility documents": {
+        "section": "Intake and Enrollment",
+        "category": "Documents"
+      },
+      "Career goal and IEP": {
+        "section": "Intake and Enrollment",
+        "category": "Enrollment"
+      },
+      "Training approval and referral": {
+        "section": "Intake and Enrollment",
+        "category": "Training"
+      },
+      "Training start": {
+        "section": "Training Participation",
+        "category": "Training"
+      },
+      "Training progress": {
+        "section": "Training Participation",
+        "category": "Training"
+      },
+      "Theory completion / clinical start": {
+        "section": "Training Participation",
+        "category": "Training"
+      },
+      "Clinical completion / graduation": {
+        "section": "Training Participation",
+        "category": "Training"
+      },
+      "Licensing or background-check assistance": {
+        "section": "Credential and Licensing",
+        "category": "Training"
+      },
+      "HHA credential issued": {
+        "section": "Credential and Licensing",
+        "category": "Training"
+      },
+      "Interview or job lead": {
+        "section": "Job Search and Placement",
+        "category": "Job search"
+      },
+      "Employment start": {
+        "section": "Job Search and Placement",
+        "category": "Employment"
+      },
+      "Employment proof requested": {
+        "section": "Employment Verification and Exit",
+        "category": "Documents"
+      },
+      "Employment proof received": {
+        "section": "Employment Verification and Exit",
+        "category": "Employment"
+      },
+      "Exit after employment": {
+        "section": "Employment Verification and Exit",
+        "category": "Exit"
+      },
+      "Quarterly follow-up": {
+        "section": "Quarterly Follow-ups",
+        "category": "Follow-up"
+      }
+    }
+  },
+  "CNA": {
+    "sections": [
+      "Intake and Enrollment",
+      "Training Participation",
+      "Exam Preparation and Registration",
+      "Examination and Licensing",
+      "Job Search and Placement",
+      "Employment Verification and Exit",
+      "Quarterly Follow-ups"
+    ],
+    "activities": {
+      "Initial CNA assessment": {
+        "section": "Intake and Enrollment",
+        "category": "Intake"
+      },
+      "Eligibility documents": {
+        "section": "Intake and Enrollment",
+        "category": "Documents"
+      },
+      "Career goal and IEP": {
+        "section": "Intake and Enrollment",
+        "category": "Enrollment"
+      },
+      "Training approval and referral": {
+        "section": "Intake and Enrollment",
+        "category": "Training"
+      },
+      "Training start": {
+        "section": "Training Participation",
+        "category": "Training"
+      },
+      "Training progress": {
+        "section": "Training Participation",
+        "category": "Training"
+      },
+      "Clinical practice start": {
+        "section": "Training Participation",
+        "category": "Training"
+      },
+      "Clinical practice progress": {
+        "section": "Training Participation",
+        "category": "Training"
+      },
+      "Training completion": {
+        "section": "Training Participation",
+        "category": "Training"
+      },
+      "Exam preparation follow-up": {
+        "section": "Exam Preparation and Registration",
+        "category": "Training"
+      },
+      "Certificate / MSG recorded": {
+        "section": "Exam Preparation and Registration",
+        "category": "Documents"
+      },
+      "Exam registration appointment": {
+        "section": "Exam Preparation and Registration",
+        "category": "Appointment"
+      },
+      "Skills and written exams scheduled": {
+        "section": "Exam Preparation and Registration",
+        "category": "Appointment"
+      },
+      "Exam registration issue": {
+        "section": "Exam Preparation and Registration",
+        "category": "Training"
+      },
+      "Agency follow-up": {
+        "section": "Exam Preparation and Registration",
+        "category": "Phone call"
+      },
+      "Exam registration resolved": {
+        "section": "Exam Preparation and Registration",
+        "category": "Training"
+      },
+      "Tutorial sessions arranged": {
+        "section": "Exam Preparation and Registration",
+        "category": "Training"
+      },
+      "Tutorial completion": {
+        "section": "Exam Preparation and Registration",
+        "category": "Training"
+      },
+      "Skills passed / written retest scheduled": {
+        "section": "Examination and Licensing",
+        "category": "Training"
+      },
+      "Skills exam follow-up": {
+        "section": "Examination and Licensing",
+        "category": "Training"
+      },
+      "Written exam follow-up": {
+        "section": "Examination and Licensing",
+        "category": "Training"
+      },
+      "Written exam passed": {
+        "section": "Examination and Licensing",
+        "category": "Training"
+      },
+      "CNA license verified": {
+        "section": "Examination and Licensing",
+        "category": "Training"
+      },
+      "Interview or job lead": {
+        "section": "Job Search and Placement",
+        "category": "Job search"
+      },
+      "Employment start": {
+        "section": "Job Search and Placement",
+        "category": "Employment"
+      },
+      "Employment proof requested": {
+        "section": "Employment Verification and Exit",
+        "category": "Documents"
+      },
+      "Employment update / proof requested": {
+        "section": "Employment Verification and Exit",
+        "category": "Employment"
+      },
+      "Exit after employment": {
+        "section": "Employment Verification and Exit",
+        "category": "Exit"
+      },
+      "Quarterly follow-up": {
+        "section": "Quarterly Follow-ups",
+        "category": "Follow-up"
+      }
+    }
+  }
+}

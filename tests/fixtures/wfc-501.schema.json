@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.casenote/schemas/workforce-central-autofill-v2-501.schema.json",
+  "title": "Workforce Central 501 WIOA Dislocated Worker autofill export",
+  "type": "object",
+  "required": ["format", "schema_version", "mapping_version", "export_id", "exported_at", "target", "client", "enrollment", "source", "sections", "issues"],
+  "properties": {
+    "format": { "const": "workforce-central-autofill" },
+    "schema_version": { "const": 2 },
+    "mapping_version": { "const": "wioa-501-v1" },
+    "export_id": { "type": "string", "format": "uuid" },
+    "exported_at": { "type": "string", "format": "date-time" },
+    "target": {
+      "type": "object",
+      "required": ["site", "filing_type", "path", "query"],
+      "properties": {
+        "site": { "const": "wfc.ajwi.com" },
+        "filing_type": { "const": "general_fund_501" },
+        "path": { "const": "/Clients/WIA/GroupForms.aspx" },
+        "query": {
+          "type": "object",
+          "required": ["gid", "type"],
+          "properties": { "gid": { "const": "4" }, "type": { "const": "WIOA" } },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "client": { "type": "object", "required": ["internal_id", "record_number", "display_name"] },
+    "enrollment": {
+      "type": "object",
+      "required": ["id", "funding", "program", "track"],
+      "properties": { "funding": { "const": "501" } }
+    },
+    "source": {
+      "type": "object",
+      "required": ["form_id", "revision", "template_key", "template_hash", "status", "saved_at"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1 },
+        "template_key": { "const": "master_201" }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "required": ["application", "identity", "contact", "address", "demographics", "citizenship", "disability", "farmworker", "veteran", "employment", "layoff", "education", "barriers", "benefits", "income", "participation"],
+      "properties": {
+        "application": { "type": "object" }, "identity": { "type": "object" },
+        "contact": { "type": "object" }, "address": { "type": "object" },
+        "demographics": { "type": "object" }, "citizenship": { "type": "object" },
+        "disability": { "type": "object" }, "farmworker": { "type": "object" },
+        "veteran": { "type": "object" }, "employment": { "type": "object" },
+        "layoff": { "type": "object" }, "education": { "type": "object" },
+        "barriers": { "type": "object" }, "benefits": { "type": "object" },
+        "income": { "type": "object" }, "participation": { "type": "object" }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "code", "field", "message"],
+        "properties": { "severity": { "enum": ["blocking", "manual", "info"] } }
+      }
+    },
+    "source_coverage": { "type": "object" }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,4 @@
+import {buildWfcExport} from './wfcExport.js';
+import {downloadBlob} from '../enrollment/supportPdf.js';
+export function buildCaseJson(client,record){return {format:'career-advisor-case',schemaVersion:1,exportedAt:new Date().toISOString(),client:{id:client.id,name:client.name,phone:client.phone,email:client.email,address:client.address,unit:client.unit,city:client.city,state:client.state,zip:client.zip},case:structuredClone(record),applicationNumberSource:'government-entered-by-ca',attachmentsIncluded:false}}
+export function exportCaseJson(client,record){const data=buildWfcExport(client,record);const blocking=data.issues.filter(i=>i.severity==='blocking');if(blocking.length)throw Error(blocking.map(i=>i.message).join(' '));downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),`wfc-${record.form}-${record.id}.json`);return data;}

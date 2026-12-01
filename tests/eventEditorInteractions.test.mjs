@@ -21,5 +21,27 @@ try{
  assert.ok(app.root.findAllByType('input').some(n=>n.props.value==='00:15'));assert.ok(app.root.findAllByType('input').some(n=>n.props.value==='2026-12-01'));
  await act(()=>app.root.findByType('form').props.onSubmit({preventDefault(){}}));assert.equal(saved.title,'Prepare handouts');assert.equal(saved.clientId,'');
  await act(()=>app.root.findByProps({'aria-label':'Close event editor'}).props.onClick());await click('OK');assert.equal(closed,2);
+ await click('Cancel');
+ const surface={getBoundingClientRect:()=>({top:100,height:1440}),setPointerCapture(){},hasPointerCapture:()=>true,releasePointerCapture(){}};
+ const pointer=minute=>({button:0,pointerId:7,clientY:100+minute,currentTarget:surface,preventDefault(){}});
+ const timeline=()=>app.root.findByProps({'aria-label':'Drag to select event time'});
+ const times=()=>app.root.findAllByType('input').filter(n=>n.props.type==='time').map(n=>n.props.value);
+ await act(()=>timeline().props.onPointerDown(pointer(540)));
+ await act(()=>timeline().props.onPointerMove(pointer(615)));
+ await act(()=>timeline().props.onPointerUp(pointer(615)));
+ assert.deepEqual(times(),['09:00','10:15']);
+ await act(()=>timeline().props.onPointerDown(pointer(720)));
+ await act(()=>timeline().props.onPointerUp(pointer(660)));
+ assert.deepEqual(times(),['11:00','12:00']);
+ await act(()=>timeline().props.onPointerDown(pointer(900)));
+ await act(()=>timeline().props.onPointerCancel(pointer(930)));
+ assert.deepEqual(times(),['11:00','12:00']);
+ await act(()=>app.unmount());
+ await act(()=>{app=create(React.createElement(Editor,{...props,kind:'Appointment',clients:[{id:'c',name:'Client'}],fixedClientId:'c'}))});
+ await act(()=>timeline().props.onPointerDown(pointer(1410)));
+ await act(()=>timeline().props.onPointerUp(pointer(1440)));
+ assert.deepEqual(times(),['23:30','00:00']);
+ await act(()=>app.root.findByType('form').props.onSubmit({preventDefault(){}}));
+ assert.equal(saved.endDate,'2026-12-01');assert.equal(saved.clientId,'c');
  console.log('PASS: pristine close, discard Cancel retains values, midnight default, manual task save, discard OK');
 }finally{if(app)await act(()=>app.unmount())}

@@ -1,4 +1,5 @@
-import {calendarTasks,dateKey} from '../calendar/calendarModel.js';
+import {workdayTasks} from '../calendar/workdayModel.js';
+import {dateKey} from '../calendar/calendarModel.js';
 import {activityRequirements,exitEvidence,exitFileKey,validDate} from '../case/activityExit.js';
 import {firstIncompleteFollowup} from '../../caseWorkflow.js';
 export function exitMissing(record){
@@ -6,11 +7,11 @@ export function exitMissing(record){
  return [...activityRequirements(record),...(!validDate(draft.date)?['Exit date']:[]),...(!draft.outcome?['Outcome']:[]),...(draft.outcome==='Other'&&!draft.note?.trim()?['Outcome note']:[]),...(!exitEvidence(record).some(f=>exitFileKey(f)===draft.evidenceRef)?['Exit evidence']:[]),...(!['EV','Paystub','Employer Signature'].includes(draft.evidenceType)?['Evidence type']:[]),...(!draft.evidenceConfirmed?['Confirm evidence']:[])];
 }
 export function homepageTasks(clients,today=dateKey()){
- return calendarTasks(clients).flatMap(task=>{
+ return workdayTasks(clients).filter(t=>!t.completed).flatMap(task=>{
  const record=task.record,follow=task.taskKey.startsWith('followup-');
  // Contact reattempt dates stay in Workday. Home shows only the current quarterly obligation.
  if(follow&&Number(task.taskKey.slice(9))!==firstIncompleteFollowup(record))return [];
- const type=follow?'Follow-up':task.taskKey.startsWith('activity-')?'Activity':task.taskKey==='prepare'?'Enrollment':'Exit';
+ const type=follow?'Follow-up':task.taskKey.startsWith('activity-')?'Activity':task.workflow?'Enrollment':task.taskKey==='prepare'?'Enrollment':'Exit';
  const date=follow?task.dueDate:task.date;
  const group=!date?'Unscheduled':date<today?'Overdue':date===today?'Today':'Future';
  return [{...task,type,date,group,label:type==='Exit'&&record.exitDraft?'Continue Exit':task.label,missing:type==='Exit'&&record.exitDraft?exitMissing(record):[]}];

@@ -11,7 +11,7 @@ export function tarHeader(name,size){
 export async function buildCasePackage(record,read=fileStore,applicationPdf=null){
  const files=[...(record.attachments||[]),...Object.values(record.signatureFiles||{}).filter(Boolean)];
  const chunks=[],manifest=[];
- if(applicationPdf){chunks.push(tarHeader('application-201.pdf',applicationPdf.size),applicationPdf,new Uint8Array((512-applicationPdf.size%512)%512));}
+ if(applicationPdf){chunks.push(tarHeader(`application-${record.form}.pdf`,applicationPdf.size),applicationPdf,new Uint8Array((512-applicationPdf.size%512)%512));}
  for(const [i,file] of files.entries()){
   if(!file.blobKey)throw new Error('An attachment has no file content. Replace it before packaging.');
   const blob=await read('get',file.blobKey);if(!blob)throw new Error('An attachment is missing in this browser.');

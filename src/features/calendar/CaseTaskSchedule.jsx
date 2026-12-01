@@ -9,7 +9,7 @@ export default function CaseTaskSchedule({clients,clientId,record,onSchedule}){
  const save=value=>{try{onSchedule(task,value);setMessage(value?'Work date saved.':'Moved to unscheduled.')}catch(e){setMessage(e.message)}};
  return <details className="case-section"><summary>Task Schedule &amp; History</summary><div className="card">
  {!task?<p>No pending tasks for this Case.</p>:<><label className="input">Task<select value={task.key} onChange={e=>{const next=tasks.find(t=>t.key===e.target.value);setKey(next.key);setDate(next.date||dateKey());setMessage('')}}>{tasks.map(t=><option key={t.key} value={t.key}>{t.label}</option>)}</select></label>
- <p>Planned: {task.date||'Not scheduled'}{task.dueDate?' · Due: '+task.dueDate:''}</p>
+ {task.needsReview&&<p role="status">Workflow dates changed or this date needs review. Confirm a valid work date.</p>}<p>Planned: {task.date||'Not scheduled'}{task.dueDate?' · Due: '+task.dueDate:''}</p>
  <p>Business days only. Maximum 5 automatic tasks per day; appointments are separate.</p>{bounds&&<p>Assigned quarter: {bounds.start} – {addDays(bounds.end,-1)}</p>}
  <label className="input">Planned work date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><p>Other automatic tasks: {dayCapacity(clients,date,task.key)}/5</p>{problem&&<p>{problem}</p>}
  <div className="wd-actions">{suggestion&&suggestion!==date&&<button className="btn secondary" onClick={()=>setDate(suggestion)}>Use suggested date: {suggestion}</button>}<button className="btn primary" disabled={!!problem} onClick={()=>save(date)}>Save work date</button><button className="btn secondary" onClick={()=>save(null)}>Move to unscheduled</button></div>

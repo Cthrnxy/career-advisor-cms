@@ -1,0 +1,13 @@
+import {PDFDocument,PDFName,PDFDict,PDFArray,StandardFonts} from 'pdf-lib';
+import schema from '../enrollment/case-notesSchema.json' with {type:'json'};
+export async function buildCaseNotePdf(client,notes,source){
+ if(!source){const response=await fetch('/templates/case-notes-blank.pdf');if(!response.ok)throw Error('Case Notes template could not be loaded.');source=await response.arrayBuffer();}
+ const destination=await PDFDocument.create(),refs=[],seen=new Set();
+ for(let offset=0;offset<notes.length;offset+=24){const doc=await PDFDocument.load(source),form=doc.getForm(),font=await doc.embedFont(StandardFonts.Helvetica);const values={};
+  for(let page=1;page<=6;page++){const fields=schema.filter(f=>f.page===page),entries=notes.slice(offset+(page-1)*4,offset+page*4);values[fields.find(f=>f.name==='Client Name').key]=client.name;values[fields.find(f=>f.name==='Counselor').key]=[...new Set(entries.map(n=>n.counselor))].join(', ');const dates=fields.filter(f=>f.name!=='Client Name'&&f.name!=='Counselor'&&f.rect[3]-f.rect[1]<40).sort((a,b)=>a.rect[1]-b.rect[1]),actions=fields.filter(f=>f.rect[3]-f.rect[1]>40).sort((a,b)=>a.rect[1]-b.rect[1]);entries.forEach((n,i)=>{values[dates[i].key]=n.date;values[actions[i].key]=[n.section?`${n.track} - ${n.section}`:'',n.text].filter(Boolean).join('\n')});}
+  for(const f of schema){if(f.type!=='Text')continue;const field=form.getTextField(f.key),value=String(values[f.key]||''),height=f.rect[3]-f.rect[1],width=f.rect[2]-f.rect[0]-4;field.setText(value);if(height>40){field.enableMultiline();const lines=value.split(/\n/).reduce((n,line)=>n+Math.max(1,Math.ceil(font.widthOfTextAtSize(line,9)/width)),0);if(lines*11>height-4)throw Error('A case note is too long for its PDF block. Split it into shorter dated notes before export.');field.setFontSize(9);}else field.setFontSize(10);field.acroField.setPartialName(f.key+'__'+offset);}
+  form.updateFieldAppearances(font);
+  const pages=await destination.copyPages(doc,doc.getPageIndices());for(const page of pages){destination.addPage(page);const annots=page.node.lookupMaybe(PDFName.of('Annots'),PDFArray);if(!annots)continue;for(const ref of annots.asArray()){let top=ref,node=destination.context.lookup(ref);if(!(node instanceof PDFDict)||node.get(PDFName.of('Subtype'))!==PDFName.of('Widget'))continue;while(node.get(PDFName.of('Parent'))){top=node.get(PDFName.of('Parent'));node=destination.context.lookup(top);}if(!seen.has(top.toString())){seen.add(top.toString());refs.push(top);}}}
+ }
+ const acro=destination.context.obj({Fields:refs});destination.catalog.set(PDFName.of('AcroForm'),destination.context.register(acro));return new Blob([await destination.save()],{type:'application/pdf'});
+}

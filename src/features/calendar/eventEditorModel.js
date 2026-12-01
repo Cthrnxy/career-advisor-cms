@@ -18,3 +18,19 @@ export function timelineItems(events,date,excludeKey){return events.filter(e=>e.
  const from=start===date?minutes(e.time):0,to=endDate===date?(minutes(e.endTime)??Math.min(1440,(minutes(e.time)||0)+30)):1440;
  return to>from?[{...e,startMinute:from,endMinute:to}]:[];
 })}
+
+export function selectedTimeRange(date,anchor,current){
+ const snap=value=>Math.max(0,Math.min(1440,Math.round(value/15)*15));
+ const first=snap(anchor),last=snap(current);
+ const start=Math.min(1425,Math.min(first,last));
+ const end=Math.min(1440,Math.max(start+15,first,last));
+ const clock=value=>`${String(Math.floor(value%1440/60)).padStart(2,'0')}:${String(value%60).padStart(2,'0')}`;
+ return {time:clock(start),endTime:clock(end),endDate:end===1440?addDays(date,1):date};
+}
+
+export function eventTimeRange(event){
+ if(!event.time)return '';
+ const fallback=defaultEnd(event.date,event.time);
+ const end=event.endTime||fallback.endTime,endDate=event.endDate||(event.endTime?event.date:fallback.endDate);
+ return `${event.time}–${endDate&&endDate!==event.date?endDate+' ':''}${end}`;
+}

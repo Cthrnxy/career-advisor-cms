@@ -7,12 +7,12 @@ export default function HomepageSettings({value,onChange,onGoHome}){
  const labels=new Map(HOME_MODULES.map(module=>[module.id,module]));
  return <div className="homepage-settings">
    <header className="settings-intro">
-     <div><span className="settings-eyebrow">WORKSPACE PREFERENCES</span><h1>Customize Homepage</h1><p>Choose what appears on your dashboard and the order you want to see it.</p></div>
+     <div><span className="settings-eyebrow">WORKSPACE PREFERENCES</span><h1>Customize Homepage</h1></div>
      <button type="button" className="settings-preview-button" onClick={onGoHome}>View Homepage &nbsp;›</button>
    </header>
    <div className="settings-layout">
      <section className="settings-section">
-       <div className="settings-section-header"><div><h2>Dashboard modules</h2><p>Switch modules on or off. Use the arrows to move them up or down.</p></div><span>{HOME_MODULES.length-settings.hidden.length} visible</span></div>
+       <div className="settings-section-header"><div><h2>Dashboard modules</h2></div><span>{HOME_MODULES.length-settings.hidden.length} visible</span></div>
        <div className="settings-modules">
        {settings.order.map((id,index)=>{
          const module=labels.get(id);
@@ -28,7 +28,7 @@ export default function HomepageSettings({value,onChange,onGoHome}){
      </section>
      <aside className="settings-sidebar">
        <section className="settings-section">
-         <h2>Display density</h2><p className="settings-explain">Choose how much spacing to use on Homepage.</p>
+         <h2>Display density</h2>
          <div className="settings-density-list">
            <label className={settings.density==='comfortable'?'selected':''}><input type="radio" name="homepage-density" checked={settings.density==='comfortable'} onChange={()=>onChange(state=>({...normalizeHomeSettings(state),density:'comfortable'}))}/><span><strong>Comfortable</strong><small>More spacing for easier scanning</small></span></label>
            <label className={settings.density==='compact'?'selected':''}><input type="radio" name="homepage-density" checked={settings.density==='compact'} onChange={()=>onChange(state=>({...normalizeHomeSettings(state),density:'compact'}))}/><span><strong>Compact</strong><small>More information in less space</small></span></label>

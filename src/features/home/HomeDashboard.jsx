@@ -7,7 +7,7 @@ import MyTasks from './MyTasks.jsx';
 const formatDay=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
 const daysSince=iso=>{if(!iso)return '—';const start=new Date(iso+'T12:00:00');const now=new Date();now.setHours(12,0,0,0);return Math.max(0,Math.round((now-start)/86400000))+' days';};
 const searchText=c=>([c.name,c.id,c.phone,...(c.cases||[]).map(r=>r.applicationNumber)].join(' ')).toLowerCase();
-export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFollowup,onSearch,onAddClient,onReady,onExited,onEnrolled,onFollowups,onCalendar,onOpenAppointment,homeSettings,onCustomize,onActivity,onExit}){
+export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFollowup,onOpenTaskFollowup,onSearch,onAddClient,onReady,onExited,onEnrolled,onFollowups,onCalendar,onOpenAppointment,homeSettings,onCustomize,onActivity,onExit}){
  const [search,setSearch]=useState('');
  const [focus,setFocus]=useState(false);
  const homepageAppointments=listAppointments(clients).filter(a=>a.date===dateKey());
@@ -35,7 +35,7 @@ export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFol
     {!homepageAppointments.length&&<p className="home-empty">No appointments today.</p>}
    </section>
    </React.Fragment>,
-   tasks:<MyTasks clients={clients} onCalendar={onCalendar} onOpenCase={onOpenCase} onOpenFollowup={onOpenFollowup} onActivity={onActivity} onExit={onExit}/>,
+   tasks:<MyTasks clients={clients} onCalendar={onCalendar} onOpenCase={onOpenCase} onOpenFollowup={onOpenTaskFollowup||onOpenFollowup} onActivity={onActivity} onExit={onExit}/>,
    enrolled:<React.Fragment>
 
   <section className="home-panel home-enrolled">
@@ -49,7 +49,7 @@ export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFol
    </React.Fragment>,
    followup:<React.Fragment>
   <section className="home-panel home-enrolled home-followups">
-   <div className="home-panelhead"><div><h3>◷ &nbsp; Follow-up &nbsp; ({followups.length})</h3><p>Exited Cases with follow-ups due this quarter or earlier</p></div><button onClick={onFollowups}>View All &nbsp; ›</button></div>
+   <div className="home-panelhead"><div><h3>◷ &nbsp; Follow-up &nbsp; ({followups.length})</h3></div><button onClick={onFollowups}>View All &nbsp; ›</button></div>
    <div className="home-table-scroll"><table className="home-follow-table"><thead><tr><th>Client Name</th><th>Program</th><th>Form Type</th><th>Exit Date</th><th>Status</th><th></th></tr></thead><tbody>
     {followups.length?followups.slice(0,5).map(({client,record,round})=><tr key={client.id+':'+record.id} onClick={()=>onOpenFollowup(record,client.id,round-1)}><td><button type="button" className="home-client-link" onClick={e=>{e.stopPropagation();onOpenFollowup(record,client.id,round-1)}}>{client.name}</button></td><td>{record.program||client.program||'—'}</td><td><span className="home-form-chip">{record.form}</span></td><td>{formatDay(record.exit.date)}</td><td><span className="home-stage-chip">Follow-up {round}</span></td><td className="home-arrow">›</td></tr>):
     <tr><td colSpan="6" className="home-empty">No Follow-up Cases due at the moment. The next round appears when its quarter begins.</td></tr>}
@@ -61,15 +61,15 @@ export default function HomeDashboard({clients,onOpenClient,onOpenCase,onOpenFol
  const isHalf=id=>['appointments','tasks'].includes(id);
  return <div className={'home-v1 home-custom '+(prefs.density==='compact'?'home-compact':'home-comfortable')}>
   <div className="home-hero">
-   <div className="home-greeting"><h1>Good morning, Catherine</h1><p>Find a client or continue today's work.</p></div>
+   <div className="home-greeting"><h1>Good morning, Catherine</h1></div>
    <form className="home-search-wrap" onSubmit={submit}>
     <div className="home-searchbar"><span className="home-search-icon" aria-hidden="true">⌕</span><input aria-label="Search clients" autoComplete="off" value={search} onChange={e=>setSearch(e.target.value)} onFocus={()=>setFocus(true)} onBlur={()=>setTimeout(()=>setFocus(false),140)} placeholder="Search clients by name, phone, ID, or application #"/><button type="submit">Search</button></div>
     {focus&&search.trim()&&<div className="home-suggestions" role="listbox" aria-label="Matching clients">{suggestions.length?suggestions.map(c=><button type="button" className="home-suggest" key={c.id} onMouseDown={e=>e.preventDefault()} onClick={()=>{setSearch('');setFocus(false);onOpenClient(c.id)}}><span className="home-person">♙</span><b>{c.name}</b><span className="home-suggest-detail">{c.id} · {c.phone||'No phone'}</span><span className="home-pill">{c.status||'Client'}</span><span aria-hidden="true">›</span></button>):<p className="home-noresults">No matching clients. Use Search to open the client list.</p>}</div>}
    </form>
   </div>
 
-  <div className="home-custom-heading"><div><h2>Your Dashboard</h2><p>Choose the modules and their order in Settings.</p></div><button type="button" onClick={onCustomize}>⚙ &nbsp; Customize Homepage</button></div>
-  {visible.length?<div className="home-custom-grid">{visible.map((id,index)=><div className={'home-widget '+(isHalf(id,index)?'home-widget-half':'home-widget-full')} key={id}>{cards[id]}</div>)}</div>:<div className="home-custom-empty"><h3>Your dashboard is empty</h3><p>Turn modules back on to see them here.</p><button onClick={onCustomize}>Open Homepage Settings ›</button></div>}
+  <div className="home-custom-heading"><div><h2>Your Dashboard</h2></div><button type="button" onClick={onCustomize}>⚙ &nbsp; Customize Homepage</button></div>
+  {visible.length?<div className="home-custom-grid">{visible.map((id,index)=><div className={'home-widget '+(isHalf(id,index)?'home-widget-half':'home-widget-full')} key={id}>{cards[id]}</div>)}</div>:<div className="home-custom-empty"><h3>Your dashboard is empty</h3><button onClick={onCustomize}>Open Homepage Settings ›</button></div>}
   <p className="home-demo-disclaimer">Homepage v3.0 · Dashboard preferences save locally. All client data and appointments are synthetic.</p>
  </div>;
 }

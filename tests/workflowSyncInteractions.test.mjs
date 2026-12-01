@@ -1,0 +1,35 @@
+import {build} from 'esbuild';
+import {unlink} from 'node:fs/promises';
+import React from 'react';
+import {create,act} from 'react-test-renderer';
+import assert from 'node:assert/strict';
+import {recordApplicationNumber} from '../src/features/case/enrollment.js';
+import {editActivity} from '../src/features/case/activityExit.js';
+const path=`tests/.workflow-sync-${process.pid}.mjs`;
+await build({stdin:{contents:"export {default} from './src/features/calendar/WorkflowPanel.jsx';",resolveDir:process.cwd(),loader:'jsx'},bundle:true,platform:'node',format:'esm',outfile:path,external:['react','react-dom']});
+const {default:Panel}=await import(new URL(`./.workflow-sync-${process.pid}.mjs`,import.meta.url));await unlink(path);
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+const text=n=>typeof n==='string'?n:(n.children||[]).map(text).join('');
+let record={id:'r',form:'201',exportedAt:'2026-01-02',enrollmentDate:'2026-01-02',workflow:{stage:'Submitted',registeredOn:'2026-01-01',submittedOn:'2026-01-03'}};
+let app;const props=()=>({record,clientId:'c',clients:[{id:'c',name:'Client',cases:[record]}],onChange:fn=>{record=fn(record);app.update(React.createElement(Panel,props()))}});
+const input=label=>app.root.findAllByType('label').find(n=>text(n).startsWith(label)).findByType('input');
+const save=()=>app.root.findAllByType('button').find(n=>text(n)==='Save Dates');
+await act(()=>{app=create(React.createElement(Panel,props()))});
+assert.ok(text(app.toJSON()).includes('Case Progress & Tasks'));
+assert.ok(input('IEP completed').props.readOnly);assert.ok(input('Latest job search').props.readOnly);
+await act(()=>input('Government approval').props.onChange({target:{value:'2026-01-05'}}));
+// Case Summary updates the record while dates are still being edited.
+record=recordApplicationNumber(record,'GOV-123');
+await act(()=>app.update(React.createElement(Panel,props())));
+assert.equal(app.root.findByType('select').props.value,'Enrolled');assert.equal(app.root.findByType('select').props.disabled,true);
+assert.equal(input('Government approval').props.value,'2026-01-05');
+record=editActivity(record,null,{type:'IEP',date:'2026-01-06',note:'Plan'});
+await act(()=>app.update(React.createElement(Panel,props())));
+assert.equal(input('IEP completed').props.value,'2026-01-06');assert.equal(input('Government approval').props.value,'2026-01-05');
+await act(()=>save().props.onClick());
+assert.equal(record.workflow.iepOn,'2026-01-06');assert.equal(record.workflow.approvedOn,'2026-01-05');assert.equal(record.workflow.stage,'Enrolled');
+// A rejected chronological edit displays an inline error without changing persisted data.
+await act(()=>input('Government approval').props.onChange({target:{value:'2026-01-02'}}));
+await act(()=>save().props.onClick());assert.match(text(app.root.findByProps({role:'status'})),/precede submission/);assert.equal(record.workflow.approvedOn,'2026-01-05');
+await act(()=>app.unmount());
+console.log('PASS: progress title, shared read-only dates, live enrollment sync, preserved drafts and inline validation');

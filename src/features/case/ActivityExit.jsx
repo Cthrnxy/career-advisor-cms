@@ -1,5 +1,8 @@
 import React,{useState,useEffect} from 'react';
 import {activityRequirements,activityTasks,editActivity,EXIT_OUTCOMES,exitEvidence,exitFileKey,saveExitRecord,reopenExit} from './activityExit.js';
+import {activityRows} from '../calendar/workflowState.js';
+import {workflowCandidates} from '../calendar/workflowTasks.js';
+import {reconcileWorkdayDates} from '../calendar/historyMigration.js';
 import {dateKey} from '../calendar/calendarModel.js';
 import {documentTitle} from '../documents/documentLabels.js';
 import {fileStore} from '../documents/fileStore.js';
@@ -7,7 +10,7 @@ import {validateFile} from '../documents/documentModel.js';
 export default function ActivityExit({record,onChange,openExitRequest,onExitRequestHandled}){
  const [panel,setPanel]=useState(null),[draft,setDraft]=useState({}),[index,setIndex]=useState(null),[error,setError]=useState(''),[all,setAll]=useState(false),[busy,setBusy]=useState(false);
  const openActivity=(activity=null,i=null)=>{setIndex(i);setDraft(activity?{...activity}:{type:'Job Searching',date:dateKey(),note:''});setError('');setPanel('Activity')};
- const run=fn=>{try{const next=fn(record);onChange(()=>next);setError('');setPanel(null)}catch(e){setError(e.message)}};
+ const run=fn=>{try{const next=reconcileWorkdayDates(record,fn(record),workflowCandidates);onChange(()=>next);setError('');setPanel(null)}catch(e){setError(e.message)}};
  const openExit=()=>{setDraft({...record.exitDraft||record.exit||{date:'',outcome:'Job Found',note:''},evidenceConfirmed:false});setError('');setPanel('Exit')};
  useEffect(()=>{if(openExitRequest){openExit();onExitRequestHandled?.()}},[openExitRequest]);
  const input=(key,label,type='text')=><label className="input">{label}<input type={type} value={draft[key]||''} onChange={e=>setDraft(d=>({...d,[key]:e.target.value}))}/></label>;
@@ -16,8 +19,8 @@ export default function ActivityExit({record,onChange,openExitRequest,onExitRequ
  return <>
  <details className="case-section"><summary>Activity Records</summary><section className="card"><div className="card-head"><h2>Activity Records</h2><button className="btn primary" onClick={()=>openActivity()}>Add Activity</button></div>
  {tasks.length>0&&<section aria-label="Activity tasks"><h3>To do</h3>{tasks.map(t=><div className="item" key={t.key}><span>{t.type} · Pending</span><button className="btn secondary" onClick={()=>openActivity({type:t.type,date:dateKey(),note:''})}>Complete {t.type}</button></div>)}</section>}
- <p>{record.form==='201'?'Exit requires IEP and two completed Job Searching activities. Other activities can also be recorded.':'999 Activity quantity requirements are pending.'}</p>
- <div className="table-scroll"><table><thead><tr><th>Activity</th><th>Completed date</th><th>Notes</th><th>Actions</th></tr></thead><tbody>{(record.activities||[]).map((a,i)=>({...a,index:i})).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,all?undefined:5).map(a=><tr key={a.id||a.index}><td>{a.type}</td><td>{a.date}</td><td>{a.note||'—'}</td><td><button className="btn secondary" onClick={()=>openActivity(a,a.index)}>Edit</button><button className="btn secondary" onClick={()=>{if(window.confirm('Delete this Case activity?'))run(r=>editActivity(r,a.index,null))}}>Delete</button></td></tr>)}</tbody></table></div>{record.activities?.length>5&&<button className="btn secondary" onClick={()=>setAll(v=>!v)}>{all?'Show less':'View all activities'}</button>}
+ <p>{record.form==='501'?'501 requires recorded approval, IEP, Job Search and applicable training before Exit.':record.form==='201'?'Exit requires IEP and two completed Job Searching activities. Other activities can also be recorded.':'999 Activity quantity requirements are pending.'}</p>
+ <div className="table-scroll"><table><thead><tr><th>Activity</th><th>Completed date</th><th>Notes</th><th>Actions</th></tr></thead><tbody>{activityRows(record).map((a,i)=>({...a,index:i})).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,all?undefined:5).map(a=><tr key={a.id||a.index}><td>{a.type}</td><td>{a.date}</td><td>{a.note||a.source||'—'}</td><td><button className="btn secondary" onClick={()=>openActivity(a,a.index)}>Edit</button><button className="btn secondary" onClick={()=>{if(window.confirm('Delete this Case activity?'))run(r=>editActivity(r,a.index,null))}}>Delete</button></td></tr>)}</tbody></table></div>{activityRows(record).length>5&&<button className="btn secondary" onClick={()=>setAll(v=>!v)}>{all?'Show less':'View all activities'}</button>}
  </section></details>
  <details className="case-section"><summary>Exit Record{record.exitDraft?' · Draft':''}</summary><section className="card"><div className="card-head"><h2>Exit Record</h2><button className="btn primary" onClick={openExit}>{record.exitDraft?'Continue Exit Draft':record.exit?.date?'Edit Exit':'Record Exit'}</button></div>
  <p>{record.exit?.date?`${record.exit.date} · ${record.exit.outcome}`:record.exitDraft?'Exit draft saved. This Case remains pending Exit.':'No completed Exit.'}</p>

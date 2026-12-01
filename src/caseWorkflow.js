@@ -1,7 +1,7 @@
 // Quarter-aligned case scheduling for the synthetic Career Advisor CMS prototype.
 // Start each follow-up in the NEXT calendar quarter after the exit quarter.
 // Each round is complete only when both a completed date and its independent file exist.
-export const followupCount=record=>String(record?.form)==='201'?4:1;
+export const followupCount=record=>String(record?.form)==='999'?1:4;
 export const isFollowupComplete=round=>Boolean(round?.date && round?.file);
 export function firstIncompleteFollowup(record){
   for(let i=0;i<followupCount(record);i++){

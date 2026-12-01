@@ -15,3 +15,7 @@
 .workday .month-grid{flex:1;grid-template-rows:auto;grid-auto-rows:minmax(125px,1fr)}
 .workday .wd-week{grid-template-rows:auto minmax(400px,1fr)}
 @media(max-width:700px){.workday .workday-layout{min-height:0}.workday .workday-sidebar{align-self:auto}}
+
+.followup-page .followup-page-content{width:100%;max-width:none;height:auto;overflow:visible;border:1px solid #dce6e2;border-radius:14px;box-shadow:none}
+
+.wd-type-filter{display:grid;gap:8px;margin:16px 0;font-size:14px}.wd-type-dropdown{position:relative}.wd-type-dropdown summary{cursor:pointer;list-style:none;border:1px solid #cbd9d3;border-radius:6px;padding:8px;display:flex;align-items:center;justify-content:space-between}.wd-type-dropdown summary:after{content:'▾'}.wd-type-options{position:absolute;top:100%;left:0;right:0;z-index:20;display:grid;gap:5px;background:white;border:1px solid #cbd9d3;box-shadow:0 5px 15px #20362b20;border-radius:6px;padding:6px}.wd-type-option{font:inherit;text-align:left;border:0;border-left:3px solid;border-radius:4px;padding:6px 8px}.wd-type-options button{cursor:pointer}.wd-type-options button[aria-pressed=true]{outline:1px solid currentColor}

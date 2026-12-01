@@ -1,3 +1,4 @@
+import {allocateWorkflowTasks} from './workflowTasks.js';
 import {calendarTasks,dateKey,listAppointments} from './calendarModel.js';
 import {validDate} from '../case/activityExit.js';
 import {getFollowupQuarterStart,isFollowupComplete} from '../../caseWorkflow.js';
@@ -6,7 +7,7 @@ export const addDays=(s,n)=>{const d=asDate(s);d.setDate(d.getDate()+n);return d
 export const taskId=t=>`${t.clientId}:${t.id}:${t.taskKey}`;
 export const taskType=t=>t.taskKey.startsWith('followup-')?'Follow-up':t.taskKey.startsWith('activity-')?'Activity':'Enrollment / Exit';
 export function workdayTasks(clients){
- const pending=calendarTasks(clients).map(t=>({...t,key:taskId(t),type:taskType(t),completed:false}));
+ const pending=calendarTasks(clients).filter(t=>!t.record.workflow||t.record.exit?.date).map(t=>({...t,key:taskId(t),type:taskType(t),completed:false}));
  const completed=clients.flatMap(c=>(c.cases||[]).flatMap(r=>{
   const rows=[],base={id:r.id,clientId:c.id,record:r,name:c.name,completed:true};
   const push=(taskKey,label,doneDate,type)=>{if(validDate(doneDate))rows.push({...base,taskKey,label,type,completedDate:doneDate,date:r.taskSchedule?.[taskKey]||doneDate,key:`${c.id}:${r.id}:${taskKey}`})};
@@ -15,7 +16,9 @@ export function workdayTasks(clients){
   (r.followups||[]).forEach((f,i)=>{if(isFollowupComplete(f)){push(`followup-${i}`,`Follow-up ${i+1}`,f.date,'Follow-up');const t=rows.at(-1);if(t?.taskKey===`followup-${i}`){const start=getFollowupQuarterStart(r.exit?.date,i);if(start)t.dueDate=dateKey(start)}}});
   return rows;
  }));
- return [...pending,...completed];
+ const automatic=allocateWorkflowTasks(clients,day=>![0,6].includes(asDate(day).getDay())&&!holidayName(day));
+ const recorded=clients.flatMap(c=>(c.cases||[]).flatMap(r=>(r.workflowActions||[]).filter(a=>a.status==='completed').map(a=>({id:r.id,clientId:c.id,record:r,name:c.name,key:`${c.id}:${r.id}:${a.taskKey}`,taskKey:a.taskKey,label:a.kind.replaceAll('_',' '),type:'Enrollment / Exit',workflow:true,completed:true,date:a.plannedDate||a.date,completedDate:a.date}))));
+ return [...pending,...completed,...automatic,...recorded];
 }
 export function workdayEvents(clients,personalTasks=[]){return [...workdayTasks(clients),...listAppointments(clients).map(a=>({...a,key:`appointment:${a.clientId}:${a.id}`,type:'Appointment',label:a.title||a.reason||'Appointment',completed:!!a.completed})),...personalTasks.map(t=>({...t,key:`manual:${t.id}`,type:'Task',label:t.title,name:'',manual:true,completed:!!t.completed}))]}
 export function eventsForDay(events,day){return events.filter(e=>e.date===day||e.dueDate===day).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||a.name.localeCompare(b.name))}
@@ -32,16 +35,20 @@ export function holidayName(iso){
 }
 export function quarterBounds(task){if(task.type!=='Follow-up')return null;const start=getFollowupQuarterStart(task.record.exit?.date,Number(task.taskKey.slice(9)));return start?{start:dateKey(start),end:dateKey(new Date(start.getFullYear(),start.getMonth()+3,1))}:null}
 export function dayCapacity(clients,day,exclude){
- const keys=new Set();
+ const keys=new Set(),workflow=workdayTasks(clients).filter(t=>t.workflow);
+ const active=new Set(workflow.map(t=>t.key));
  for(const c of clients)for(const r of c.cases||[]){
-  for(const [key,date] of Object.entries(r.taskSchedule||{})){const id=`${c.id}:${r.id}:${key}`;if(!key.startsWith('activity-')&&date===day&&id!==exclude)keys.add(id)}
+  for(const [key,date] of Object.entries(r.taskSchedule||{})){const id=`${c.id}:${r.id}:${key}`;if(!key.startsWith('activity-')&&(!key.startsWith('workflow:')||active.has(id))&&date===day&&id!==exclude)keys.add(id)}
   (r.followups||[]).forEach((f,i)=>{const key=`followup-${i}`,id=`${c.id}:${r.id}:${key}`;const retained=(r.taskHistory||[]).filter(h=>h.taskKey===key).at(-1)?.to;const completedSlot=retained||f.date;if(!r.taskSchedule?.[key]&&isFollowupComplete(f)&&completedSlot===day&&id!==exclude)keys.add(id)});
  }
+ for(const task of workflow)if(task.date===day&&task.key!==exclude)keys.add(task.key);
  return keys.size;
 }
 export function scheduleProblem(clients,task,day){
  if(!validDate(day))return 'Choose a valid date.';
  if(task.completed)return 'Completed tasks cannot be rescheduled.';
+ if(task.deadline&&day>task.deadline)return 'Approval checks cannot move past the day-29/day-30 deadline.';
+ if(task.earliest&&day<task.earliest)return 'Choose a date on or after the workflow start.';
  const bounds=quarterBounds(task);
  if(task.type==='Follow-up'&&!bounds)return 'Review the Exit date before scheduling.';
  if(bounds&&(day<bounds.start||day>=bounds.end))return 'Follow-up must stay within its assigned quarter.';
@@ -52,13 +59,14 @@ export function scheduleProblem(clients,task,day){
 }
 export function suggestedDate(clients,task,start=dateKey()){
  const bounds=quarterBounds(task);let day=validDate(start)?start:dateKey(),step=1;
+ if(task.deadline){if(day>task.deadline)day=task.deadline;step=-1}
  if(bounds){if(day<bounds.start)day=bounds.start;if(day>=bounds.end){day=addDays(bounds.end,-1);step=-1}}
  for(let i=0;i<730;i++,day=addDays(day,step)){if(bounds&&(day<bounds.start||day>=bounds.end))return null;if(!scheduleProblem(clients,task,day))return day}return null;
 }
 export function rescheduleWorkday(clients,task,day,at=new Date().toISOString()){
  const current=workdayTasks(clients).find(t=>t.key===task.key&&!t.completed);if(!current)throw Error('This task is no longer pending.');
  if(day){const problem=scheduleProblem(clients,current,day);if(problem)throw Error(problem)}
- return {...current.record,taskSchedule:{...current.record.taskSchedule,[task.taskKey]:day||null},taskHistory:[...(current.record.taskHistory||[]),{taskKey:task.taskKey,at,action:day?'Rescheduled':'Moved to unscheduled',from:current.date||null,to:day||null}]};
+ return {...current.record,taskSchedule:{...current.record.taskSchedule,[task.taskKey]:day||null},taskDateReviews:{...current.record.taskDateReviews,[task.taskKey]:null},taskHistory:[...(current.record.taskHistory||[]),{taskKey:task.taskKey,at,action:day?'Rescheduled':'Moved to unscheduled',from:current.date||null,to:day||null}]};
 }
 export function taskHistory(task){
  const rows=(task.record.taskHistory||[]).filter(h=>h.taskKey===task.taskKey).map(h=>({...h,detail:`${h.from||'Unscheduled'} → ${h.to||'Unscheduled'}`}));
