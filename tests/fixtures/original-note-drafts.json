@@ -1,0 +1,380 @@
+{
+  "source": "DevLance112/Client-Management-System-SHE",
+  "commit": "80231cc6b3182657c115b4bde6658e3c95f536f5",
+  "module": "note_drafting.py",
+  "fixtures": [
+    {
+      "input": {
+        "category": "Enrollment",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Eligibility and enrollment",
+        "context": {}
+      },
+      "expected": "Client submitted all the appropriate documents to determine eligibility for the selected NJC program. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Enrollment",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Career goal and job-search plan",
+        "context": {}
+      },
+      "expected": "Met with the Participant to discuss employment goals. We developed a job-search plan and reviewed the next steps. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Job search",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Job-search assistance",
+        "context": {}
+      },
+      "expected": "Provided job-search assistance. Reviewed current leads, application steps, and employer follow-up with the Participant. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Job search",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Employer contact and interview preparation",
+        "context": {}
+      },
+      "expected": "Met with the Participant regarding employer outreach. Reviewed role expectations, practiced responses to common interview questions, and discussed follow-up steps. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Employment",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Employment start",
+        "context": {}
+      },
+      "expected": "The Participant reported starting employment. Reviewed employment-verification requirements. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Documents",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Employment verification requested",
+        "context": {}
+      },
+      "expected": "Requested a paystub or other approved employment verification from the Participant. Reviewed how to submit the document and the next follow-up step. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Exit",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Exit after employment",
+        "context": {}
+      },
+      "expected": "Reviewed the Participant's employment verification and discussed exit with employment. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Follow-up",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Quarterly follow-up",
+        "context": {}
+      },
+      "expected": "Contacted the Participant for a scheduled quarterly follow-up. Reviewed current employment status and any support needed to maintain employment. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "General",
+        "facts": "discussed progress",
+        "context": {}
+      },
+      "expected": "Met with the Participant. Discussed progress."
+    },
+    {
+      "input": {
+        "category": "Intake",
+        "facts": "discussed progress",
+        "context": {}
+      },
+      "expected": "Met with the Participant for intake preparation. Discussed progress."
+    },
+    {
+      "input": {
+        "category": "Enrollment",
+        "facts": "discussed progress",
+        "context": {}
+      },
+      "expected": "Met with the Participant regarding program enrollment. Discussed progress."
+    },
+    {
+      "input": {
+        "category": "Employment",
+        "facts": "discussed progress",
+        "context": {}
+      },
+      "expected": "Met with the Participant regarding an employment update. Discussed progress."
+    },
+    {
+      "input": {
+        "category": "Exit",
+        "facts": "discussed progress",
+        "context": {}
+      },
+      "expected": "Met with the Participant to discuss exit after employment. Discussed progress."
+    },
+    {
+      "input": {
+        "category": "Enrollment",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Eligibility and enrollment",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Client submitted all the appropriate documents to determine eligibility for the WIOA Adult program. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Enrollment",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Career goal and job-search plan",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Met with the Participant to discuss employment goals. The Participant identified caregiver as the current job goal. We developed a job-search plan and reviewed the next steps. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Job search",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Job-search assistance",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Provided job-search assistance for caregiver opportunities. Reviewed current leads, application steps, and employer follow-up with the Participant. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Job search",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Employer contact and interview preparation",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Met with the Participant regarding employer outreach. Reviewed role expectations, practiced responses to common interview questions, and discussed follow-up steps. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Employment",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Employment start",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "The Participant reported starting employment as Assistant with Example Employer on 11/20/2026 at $25 per hour. Reviewed employment-verification requirements. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Documents",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Employment verification requested",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Requested a paystub or other approved employment verification from the Participant. Reviewed how to submit the document and the next follow-up step. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Exit",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Exit after employment",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Reviewed the Participant's employment verification and discussed exit with employment. The first quarterly follow-up is scheduled for January 2027. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "Follow-up",
+        "facts": "reviewed documents with participant",
+        "outcome": "client understood next steps",
+        "nextAction": "call next week",
+        "activity": "Quarterly follow-up",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Contacted the Participant for a scheduled quarterly follow-up. Reviewed current employment status and any support needed to maintain employment. Reviewed documents with Participant. Outcome: Client understood next steps. Next action: Call next week."
+    },
+    {
+      "input": {
+        "category": "General",
+        "facts": "discussed progress",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Met with the Participant. Discussed progress."
+    },
+    {
+      "input": {
+        "category": "Intake",
+        "facts": "discussed progress",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Met with the Participant for intake preparation. Discussed progress."
+    },
+    {
+      "input": {
+        "category": "Enrollment",
+        "facts": "discussed progress",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Met with the Participant regarding program enrollment. Discussed progress. The recorded enrollment context is NJC / 201."
+    },
+    {
+      "input": {
+        "category": "Employment",
+        "facts": "discussed progress",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Met with the Participant regarding an employment update. Discussed progress. The recorded employment is Assistant with Example Employer."
+    },
+    {
+      "input": {
+        "category": "Exit",
+        "facts": "discussed progress",
+        "context": {
+          "funding": "201",
+          "program": "NJC",
+          "initial_job_goal": "caregiver",
+          "employer": "Example Employer",
+          "position": "Assistant",
+          "employment_date": "11/20/2026",
+          "hourly_wage": "$25",
+          "first_followup_month": "January 2027"
+        }
+      },
+      "expected": "Met with the Participant to discuss exit after employment. Discussed progress. The recorded employment is Assistant with Example Employer."
+    }
+  ]
+}

@@ -35,6 +35,13 @@ export async function buildCasePackage(record,read=fileStore,applicationPdf=null
   const blob=await read('get',notes.id);if(!blob)throw Error('Saved Case Notes PDF is missing in this browser. Update the notes PDF first.');
   append('case-notes.pdf',blob,{title:'Latest finalized Case Notes',exportedAt:notes.at});
  }else omissions.push(includeNotes?'No finalized Case Notes PDF has been created yet.':'Formal Case Notes are available through Download Case Package.');
+ if(includeNotes){
+  const signed=record.signedCopies?.[0];
+  if(signed?.reviewed&&signed.reviewedRevision===record.wfcSource?.revision){
+   const blob=await read('get',signed.blobKey);if(!blob)throw Error('Reviewed signed application PDF is missing. Restore or upload it before downloading the package.');
+   append(`signed-application-${record.form}.pdf`,blob,{title:'Latest reviewed signed application',formRevision:signed.reviewedRevision,reviewedAt:signed.reviewedAt});
+  }else if(signed)omissions.push('Latest signed application needs review against the current saved form.');
+ }
  for(const [i,file] of files.entries()){
   if(!file.blobKey)throw new Error('An attachment has no file content. Replace it before packaging.');
   const blob=await read('get',file.blobKey);if(!blob)throw new Error('An attachment is missing in this browser.');

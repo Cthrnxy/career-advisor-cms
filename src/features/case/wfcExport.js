@@ -1,9 +1,10 @@
+import {captureFormRevision} from '../enrollment/formHistory.js';
 import mapping from './wfcMapping.json' with {type:'json'};
 import hashes from './wfcTemplates.json' with {type:'json'};
 import schema201 from '../enrollment/original201Schema.json' with {type:'json'};
 import schema999 from '../enrollment/original999Schema.json' with {type:'json'};
 import {automaticValues,validFormDate} from '../enrollment/original201Model.js';
-export const saveFormSnapshot=record=>({...record,wfcSource:{revision:(record.wfcSource?.revision||0)+1,savedAt:new Date().toISOString()}});
+export const saveFormSnapshot=(record,previous=record)=>captureFormRevision(record,previous);
 const iso=value=>{if(!validFormDate(value))return '';const t=String(value).trim();if(t.includes('-'))return t;const [m,d,y]=t.split('/');return `${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`};
 export function buildWfcExport(client,record){
  const funding=String(record.form),is999=funding==='999',type=is999?'999':'201';

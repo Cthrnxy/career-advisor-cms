@@ -6,3 +6,11 @@ export function recordLegacyAction(record,id,{date,note,status},at=new Date().to
  const taskKey=`legacy:${id}`;
  return {...record,legacyWorkTasks:record.legacyWorkTasks.map(t=>t.id===id?{...t,activation:{...t.activation,status,completedDate:date,note:note.trim(),updatedAt:at}}:t),taskSchedule:{...record.taskSchedule,...(status==='dismissed'?{[taskKey]:null}:{})},taskHistory:[...(record.taskHistory||[]),{at,taskKey,action:`Imported reminder ${status}`,detail:note.trim(),actualDate:date}]};
 }
+export function reopenLegacyReminder(record,id,reason,at=new Date().toISOString()){
+ const entry=record.legacyWorkTasks?.find(t=>t.id===id);
+ if(!entry?.activation?.independent||!['completed','dismissed'].includes(entry.activation.status))throw Error('Choose a completed or dismissed imported reminder.');
+ if(!reason?.trim())throw Error('Enter a reason for reopening this reminder.');
+ if(record.hold)throw Error('This Case is on hold.');
+ const key=`legacy:${id}`;
+ return {...record,legacyWorkTasks:record.legacyWorkTasks.map(t=>t.id===id?{...t,activation:{...t.activation,status:'pending',completedDate:null,note:'',updatedAt:at}}:t),taskSchedule:{...record.taskSchedule,[key]:null},taskHistory:[...(record.taskHistory||[]),{at,taskKey:key,action:'Imported reminder reopened',detail:reason.trim(),before:structuredClone(entry.activation),previousWorkDate:record.taskSchedule?.[key]||null}]};
+}

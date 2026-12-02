@@ -1,3 +1,4 @@
+import {replaceDocument,editDocumentMetadata} from './documentHistory.js';
 import EvidenceOptions from './EvidenceOptions.jsx';
 import React,{lazy,Suspense,useState} from 'react';
 import {fileStore} from './fileStore.js';
@@ -28,15 +29,15 @@ export default function ClientFiles({client,onUpdate,onViewMore,fullPage=false})
    if(!category.includes('Signature')&&!isPrimary(category)&&!chosenTitle)throw new Error('Enter a document title.');
    if(old&&!window.confirm(`Replace “${documentTitle(old)}” with the selected file?`))return;
    setBusy(true);key=crypto.randomUUID();await fileStore('put',key,file);
-   const entry={id:old?.id||crypto.randomUUID(),name:file.name,kind:category,title:chosenTitle,label,uploadedAt:new Date().toISOString(),size:file.size,mime:file.type,blobKey:key,evidence:structuredClone(evidence)};
+   const entry=replaceDocument(old,{id:old?.id||crypto.randomUUID(),name:file.name,kind:category,title:chosenTitle,label,uploadedAt:new Date().toISOString(),size:file.size,mime:file.type,blobKey:key,evidence:structuredClone(evidence)});
    const next=[...collection];if(index>=0)next[index]=entry;else next.push(entry);
    update(next,old,entry,shared);committed=true;
-   if(old?.blobKey)await fileStore('delete',old.blobKey).catch(()=>{});
+
    setPanel(null);
   }catch(e){if(key&&!committed)await fileStore('delete',key).catch(()=>{});setError(e.message)}finally{setBusy(false)}
  };
- const rename=(file,shared)=>{const clean=title.trim();if(!clean){setError('Enter a document title.');return}const collection=shared?staff:docs;const next=collection.map((d,i)=>documentId(d,i)===documentId(file,file.index)?{...d,title:clean,evidence:structuredClone(evidence)}:d);update(next,file,{...file,title:clean,evidence:structuredClone(evidence)},shared);setPanel(null)};
- const remove=async(file,shared)=>{const linked=!shared&&(client.cases||[]).some(r=>r.exit?.evidence===file.name||(r.followups||[]).some(f=>f.file===file.name));if(!window.confirm(`Delete “${documentTitle(file)}”?${linked?' Its case attachment links will be cleared.':''}`))return;try{const collection=shared?staff:docs;update(collection.filter((d,i)=>documentId(d,i)!==documentId(file,file.index)),file,null,shared);if(file.blobKey)await fileStore('delete',file.blobKey);setError('')}catch(e){setError(e.message)}};
+ const rename=(file,shared)=>{const clean=title.trim();if(!clean){setError('Enter a document title.');return}const collection=shared?staff:docs;const next=collection.map((d,i)=>documentId(d,i)===documentId(file,file.index)?editDocumentMetadata(d,{title:clean,evidence:structuredClone(evidence)}):d);update(next,file,{...file,title:clean,evidence:structuredClone(evidence)},shared);setPanel(null)};
+ const remove=async(file,shared)=>{const linked=!shared&&(client.cases||[]).some(r=>r.exit?.evidence===file.name||(r.followups||[]).some(f=>f.file===file.name));if(!window.confirm(`Delete “${documentTitle(file)}”?${linked?' Its case attachment links will be cleared.':''}`))return;try{const collection=shared?staff:docs;update(collection.filter((d,i)=>documentId(d,i)!==documentId(file,file.index)),file,null,shared);for(const key of new Set([file.blobKey,...(file.versions||[]).map(v=>v.blobKey)].filter(Boolean)))await fileStore('delete',key);setError('')}catch(e){setError(e.message)}};
  const download=async file=>{try{if(!file.blobKey)throw new Error('This older demo entry has no file content. Replace it first.');const blob=await fileStore('get',file.blobKey);if(!blob)throw new Error('File content is missing in this browser.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){setError(e.message)}};
  const row=(file,shared=false)=><div className="document-list-row" key={documentId(file,file.index)}><span className="document-list-icon" aria-hidden="true">{documentIcon(file)}</span><button className="document-list-title" onClick={()=>setPreview({file,shared})}>{documentTitle(file)}</button><time>{file.uploadedAt?new Date(file.uploadedAt).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}):'Date unavailable'}</time><div className="document-list-actions"><button className="client-button primary" onClick={()=>setPreview({file,shared})}>Preview</button><button className="document-icon-button" title="Download" aria-label={'Download '+documentTitle(file)} onClick={()=>download(file)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg></button><button className="document-icon-button" title="Delete" aria-label={'Delete '+documentTitle(file)} onClick={()=>remove(file,shared)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div></div>;
 

@@ -33,3 +33,32 @@ Keep homepage layout unchanged. Work on ui-redesign only.
 - Case package downloads include the exact last successfully exported application PDF, latest finalized Case Notes, attachments and signature copies. Existing enrollment TAR files can supply their original main PDF. Missing binary data or stale finalized notes produce a repair message; never-exported items are listed as omissions in the manifest. New official exports also retain a separate application PDF. Case Notes export snapshots are captured before asynchronous PDF generation.
 - WFC: all 975 synthetic export fixtures pass the original Chrome extension's production validator, pinned at the reference commit above (validator blob a9f6fe284898dc6795e4d192fbd3a5876c88295d). This confirms JSON import-contract compatibility, not recognition of a live WFC page, browser-extension installation or successful portal submission. Those live checks remain unverified and require an authorized testing session in a browser with the extension installed.
 - Homepage layout is unchanged. User-deferred additional forms, full 501 journey and full validation parity remain pending.
+
+## Original functionality through separate pages — 2026-12-01
+
+Checkpoint before this work: **CA CRM · UI V1｜原版接入前**. GitHub branch
+`snapshot/ui-v1-before-original-integration-2026-12-01`, commit
+`08d50e7fb890c9e4024685e1107c7e015e7c4012`.
+This snapshot saves source code, not browser-entered records or IndexedDB files.
+Original main was rechecked and still points to the reference SHA above.
+
+| Existing entry | New page | Implemented behavior |
+| --- | --- | --- |
+| Clients / Settings → Import Clients | Client Import | CSV/JSON column mapping; new/update/unchanged/invalid review; explicit identity match or confirmed distinct person; selected nonempty updates; conflicts rejected; per-client change records and batch history. Applicant/record number maps to client identity, never to a government Case number. |
+| Profile → Record Details | Client Record Details | Stable internal ID, unique optional record number, historical intake flag/date, citizenship and change history. Original intake date is separate from first service and enrollment. |
+| Case → Enrollment Form → Version History | Form Version History | Retained answer revisions; prior exported PDFs when available; older answers restored as a new unreviewed draft, with a reason and audit. Existing Case lifecycle, files, number and exports remain recorded. |
+| Case → Enrollment Form → Signed Copies | Signed Application Copies | Upload PDF with original master page count (201/501: 12; 999: 8), preview/download, independent copy history, restore as new copy and explicit review against the current saved revision. Latest reviewed/current copy is included in full Case package; stale copies are listed as omitted. |
+| Profile → Documents → Review & History | Document Review & History | Current-file review, replacement retention, preview/restore and history for documents and client/employer/shared CA signatures. Evidence edits/replacements/restores clear review. New Case copies contain their own bytes and do not inherit live Profile version pointers. |
+| Case → Formal Case Notes → Draft from Activity | Draft Case Note | General and NJC wording ported from original local drafting functions; editable facts/context/output; explicit confirmation saves an unreviewed note. 26 fixtures from original Python verify output. No task, activity or enrollment completion is inferred. |
+| Case → Formal Case Notes → Move Note to Another Case | Move Case Note | Move only within the same client; reason, revision check, both-Case transfer audit, review cleared and archived state retained. Saved PDF snapshots become stale. |
+| Case → Task Schedule & History → Open Task History | Case Task History | Inspect retained actions and reopen completed/dismissed independent imported reminders. Original action is preserved in audit; new reminder is pending and unscheduled, subject to normal scheduling checks. |
+
+Scope and remaining gaps:
+- Homepage component, homepage settings/layout and global styles are unchanged. Existing sections remain in place; new operations use buttons and secondary pages. No main-branch change.
+- Preexisting discarded document versions and unsaved form revisions cannot be reconstructed. Version retention starts now; a saved legacy form can supply a baseline.
+- Import is profile-oriented. Native XLSX, encrypted-library import, full original portfolio/archive transfers and native batch compatibility are not implemented. New import history does not manufacture prior batches.
+- CNA/HHA specialized narrative variants and their training/exam context, structured training management, original batch PDF queue and retention/hold administration remain to be ported. Current manual notes and program fields remain available.
+- The original evidence-review flag is available. Its native cascading form/follow-up invalidation is not copied onto live Profile links because the agreed design uses independent Case file copies. Review is not a new enrollment eligibility requirement.
+- Historical form review does not regenerate a PDF for every old draft; exact exported PDFs are available only when retained. Restoring answers clears signature placement and page review, without silently changing government progress.
+- Demo login and staff-directory scope stays as chosen. Original vault permissions, password/key management, backups and recovery are not provided by this browser prototype.
+- User-deferred additional forms, full 501 journey and full original validation parity remain pending.

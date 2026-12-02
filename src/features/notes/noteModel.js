@@ -8,7 +8,7 @@ export function saveNote(record,draft,at=new Date().toISOString()){
  if(!validDate(draft.date)||!draft.text.trim()||!draft.counselor.trim())throw Error('Enter a valid activity date, counselor and note.');
  if(!noteCategories.includes(draft.category||'General'))throw Error('Choose a note category.');
  if(draft.activity&&!programs[draft.track]?.activities[draft.activity])throw Error('Choose an activity for the selected note program.');
- const old=(record.caseNotes||[]).find(n=>n.id===draft.id);if(old?.archived)throw Error('Restore the archived note before editing.');
+ const old=(record.caseNotes||[]).find(n=>n.id===draft.id);if(draft.id&&!old)throw Error('This note no longer belongs to this Case. Reopen the current note.');if(old?.archived)throw Error('Restore the archived note before editing.');
  if(old&&(old.revision||1)!==(draft.revision||1))throw Error('This note changed. Reopen it before saving.');
  let date=draft.date;while([0,6].includes(asDate(date).getDay())||holidayName(date))date=addDays(date,1);
  const next={...draft,date,category:programs[draft.track]?.activities[draft.activity]?.category||draft.category||'General',section:programs[draft.track]?.activities[draft.activity]?.section||'',id:old?.id||crypto.randomUUID(),enrollmentId:record.id,reviewed:false,revision:(old?.revision||0)+1,updatedAt:at,history:[...(old?.history||[]),{at,action:'Saved draft',before:old?{date:old.date,text:old.text,counselor:old.counselor,category:old.category}:null,after:draft.text}]};

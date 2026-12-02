@@ -1,0 +1,19 @@
+import React,{useState,useEffect,useRef,useImperativeHandle,forwardRef} from 'react';
+import {documentId} from './documentModel.js';
+import {documentTitle} from './documentLabels.js';
+import {reviewDocument,restoreDocument} from './documentHistory.js';
+import {fileStore} from './fileStore.js';
+import DocumentPreview from './DocumentPreview.jsx';
+const STAFF_STORE='career-advisor-demo-staff-signatures';
+const DocumentHistory=forwardRef(function DocumentHistory({client,onUpdate,onBack},ref){
+ const [staff,setStaff]=useState(()=>{try{return JSON.parse(localStorage.getItem(STAFF_STORE))||[]}catch{return []}}),[key,setKey]=useState(''),[shared,setShared]=useState(false),[preview,setPreview]=useState(null),[reason,setReason]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const latest=useRef(client);latest.current=client;
+ useImperativeHandle(ref,()=>({confirmLeave:()=>!busy}),[busy]);
+ useEffect(()=>{if(!busy)return;const handler=e=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',handler);return()=>window.removeEventListener('beforeunload',handler)},[busy]);
+ const collection=shared?staff:client.docs||[],index=collection.findIndex((d,i)=>documentId(d,i)===key),file=collection[index];
+ const update=next=>{if(latest.current!==client)throw Error('Client changed. Reopen the file before saving.');const list=collection.map((d,i)=>i===index?next:d);if(shared){localStorage.setItem(STAFF_STORE,JSON.stringify(list));setStaff(list)}else onUpdate({...client,docs:list})};
+ const run=async fn=>{setBusy(true);try{await fn();setError('')}catch(e){setError(e.message)}finally{setBusy(false)}};
+ const requireBlob=async f=>{if(!f.blobKey||!await fileStore('get',f.blobKey))throw Error('File content is missing in this browser. Upload it before reviewing or restoring.');};
+ return <section className="card"><div className="card-head"><h2>Document Review & History</h2><button className="btn" disabled={busy} onClick={onBack}>Back to Documents</button></div>{error&&<p role="alert">{error}</p>}<div className="table-scroll"><table><thead><tr><th>Document / Signature</th><th>Review</th><th>Action</th></tr></thead><tbody>{[[false,client.docs||[]],[true,staff]].flatMap(([isShared,items])=>items.map((d,i)=><tr key={String(isShared)+documentId(d,i)}><td>{documentTitle(d)}{isShared?' · Shared CA signature':''}</td><td>{d.reviewed?'Reviewed':'Needs review'}</td><td><button className="btn" disabled={busy} onClick={()=>{setShared(isShared);setKey(documentId(d,i));setReason('');setError('')}}>Open History</button></td></tr>))}</tbody></table></div>
+ {file&&<section className="card"><h3>{documentTitle(file)}</h3><button className="btn" onClick={()=>setPreview(file)}>Preview Current File</button><button className="btn" disabled={busy} onClick={()=>run(async()=>{if(!file.reviewed)await requireBlob(file);update(reviewDocument(file,!file.reviewed))})}>{file.reviewed?'Remove Review':'Mark Current File Reviewed'}</button><p>{file.reviewedAt?`Reviewed ${new Date(file.reviewedAt).toLocaleString()}`:'Current file needs review.'}</p><h4>Earlier Files</h4><label className="input">Restore reason<input value={reason} onChange={e=>setReason(e.target.value)}/></label>{(file.versions||[]).map((v,i)=><div className="item" key={i}><span>Version {i+1} · {v.uploadedAt||'Earlier upload'}</span><button className="btn" onClick={()=>setPreview(v)}>Preview</button><button className="btn" disabled={busy||!reason.trim()} onClick={()=>run(async()=>{await requireBlob(v);update(restoreDocument(file,i,reason));setReason('')})}>Restore for Review</button></div>)}{!file.versions?.length&&<p>No earlier files retained. New replacements will be kept here.</p>}<h4>History</h4>{(file.history||[]).map((h,i)=><p key={i}>{h.at} · {h.action}{h.reason?' · '+h.reason:''}</p>)}</section>}{preview&&<DocumentPreview file={preview} onClose={()=>setPreview(null)}/>}</section>;
+});export default DocumentHistory;

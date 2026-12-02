@@ -4,7 +4,8 @@ export async function copyCaseFile(file){
  const blob=await fileStore('get',file.blobKey);
  if(!blob)throw new Error('File content is missing. Upload it in Profile again.');
  const id=crypto.randomUUID();await fileStore('put',id,blob);
- return {...structuredClone(file),id,blobKey:id,name:id+'-'+file.name,sourceId:file.id||file.name,copiedAt:new Date().toISOString()};
+ const {versions,history,...source}=structuredClone(file);
+ return {...source,id,blobKey:id,name:id+'-'+file.name,sourceId:file.id||file.name,copiedAt:new Date().toISOString()};
 }
 export function evidenceValues(files=[]){
  const groups={A:[],B:[],C:[]};
