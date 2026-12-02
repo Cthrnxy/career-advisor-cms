@@ -31,4 +31,4 @@ See [feature port status](docs/FEATURE_PORT_STATUS.md) for the separate-page fea
 
 ## Version history
 
-See [更新日志 / Changelog](CHANGELOG.md) for UI V1.1 changes, validation and remaining gaps.
+See [更新日志 / Changelog](CHANGELOG.md) for UI V1.2 and earlier changes, validation and remaining gaps.

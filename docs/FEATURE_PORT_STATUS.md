@@ -62,3 +62,14 @@ Scope and remaining gaps:
 - Historical form review does not regenerate a PDF for every old draft; exact exported PDFs are available only when retained. Restoring answers clears signature placement and page review, without silently changing government progress.
 - Demo login and staff-directory scope stays as chosen. Original vault permissions, password/key management, backups and recovery are not provided by this browser prototype.
 - User-deferred additional forms, full 501 journey and full original validation parity remain pending.
+
+## Original desktop menus in the web workspace — 2026-12-01
+
+UI V1.2 adds the original File, Batch, Appearance, Navigate and Encrypted library menu groups above the workspace. Homepage sections and original global styles remain unchanged. Existing operations use their real handlers; unsupported native operations are disabled with a visible reason. Browser-reserved global shortcuts are not overridden.
+
+- Context-aware Save Applicant / Save Current Form and Case Notes PDF export; Home never targets a hidden previously selected client. Case Notes export exposes its existing review/error checks and blocks navigation while working.
+- Search opens a dialog and uses the existing client filter. Form-leave confirmation retains the intended search query after Save/Discard.
+- Import activity opens the actual batch-history tab; Workday migration has a full-page route; shared staff signatures have a dedicated page using the existing signature store/editor.
+- Overview, Case Notes, Case Schedule, Task History, Documents and Forms use ordinary workspace navigation and breadcrumbs.
+- Lock App dispatches the existing demo lock action. Encryption, native accounts, passphrases and vault close/backup/recovery remain explicitly unavailable.
+- Batch and Appearance retain their original actions as disabled items until the corresponding functionality is implemented.

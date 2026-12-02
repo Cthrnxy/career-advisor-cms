@@ -1,7 +1,7 @@
 import React,{forwardRef,useState,useImperativeHandle,useEffect} from 'react';
 import {fields,readImportSource,mapImportRows,reviewMappedRows,commitImportReview,importBatches} from './importWorkflow.js';
-const ClientImport=forwardRef(function ClientImport({clients,onCommit,onClose},ref){
- const [source,setSource]=useState(null),[mapping,setMapping]=useState({}),[filename,setFilename]=useState(''),[links,setLinks]=useState({}),[review,setReview]=useState(null),[accepted,setAccepted]=useState([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[tab,setTab]=useState('import');
+const ClientImport=forwardRef(function ClientImport({clients,onCommit,onClose,initialTab='import'},ref){
+ const [source,setSource]=useState(null),[mapping,setMapping]=useState({}),[filename,setFilename]=useState(''),[links,setLinks]=useState({}),[review,setReview]=useState(null),[accepted,setAccepted]=useState([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[tab,setTab]=useState(initialTab);
  const dirty=!!source;
  const confirmLeave=()=>!dirty||window.confirm('Leave Import Clients and discard this import review?');
  useImperativeHandle(ref,()=>({confirmLeave}),[dirty]);

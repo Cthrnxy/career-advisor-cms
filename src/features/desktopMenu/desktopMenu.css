@@ -1,0 +1,15 @@
+.desktop-menu{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:0 16px;background:#fff;border-bottom:1px solid #dce3e9;color:#354657;font-size:12px}
+.desktop-menu nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.desktop-menu-group{position:relative}
+.desktop-menu-trigger{border:0;border-radius:4px;background:transparent;padding:9px 11px;font:inherit;color:inherit;cursor:pointer}
+.desktop-menu-trigger:hover,.desktop-menu-trigger[aria-expanded=true]{background:#eaf0f5}
+.desktop-menu-trigger:focus-visible,.desktop-menu-popup button:focus-visible{outline:2px solid #376a94;outline-offset:-2px}
+.desktop-menu-popup{position:absolute;left:0;top:100%;width:330px;max-width:calc(100vw - 36px);max-height:calc(100vh - 72px);overflow-y:auto;background:#fff;border:1px solid #d6dfe8;border-radius:6px;padding:5px;box-shadow:0 8px 24px #1a2e4726}
+.desktop-menu-group:last-child .desktop-menu-popup{left:auto;right:0}
+.desktop-menu-popup button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:8px 10px;color:#354657;font:inherit;cursor:pointer}
+.desktop-menu-popup button:hover,.desktop-menu-popup button:focus{background:#edf2f6}
+.desktop-menu-popup button[aria-disabled=true]{color:#8a939d;cursor:default}
+.desktop-menu-popup small{display:block;font-size:10px;line-height:1.45;margin-top:3px;color:#7b8793}
+.desktop-menu-separator{height:1px;background:#e4e9ef;margin:5px 7px}
+.desktop-menu-version{font-size:10px;color:#7b8793;white-space:nowrap}
+@media(max-width:700px){.desktop-menu{padding:0 6px}.desktop-menu-trigger{padding:9px 7px}.desktop-menu-version{display:none}.desktop-menu-popup{position:fixed;top:72px;left:8px!important;right:auto!important}}

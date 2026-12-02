@@ -1,3 +1,6 @@
+import DesktopMenu from './features/desktopMenu/DesktopMenu.jsx';
+import {menuContext} from './features/desktopMenu/menuModel.js';
+import HistoryMigration from './features/calendar/HistoryMigration.jsx';
 import RecordDetails from './features/client/RecordDetails.jsx';
 import NoteDrafting from './features/notes/NoteDrafting.jsx';
 import SignedCopies from './features/enrollment/SignedCopies.jsx';
@@ -53,7 +56,8 @@ function Input({label,value,onChange,type='text',placeholder=''}){return <label 
 function FormRows({items}){return <div className="field-grid">{items.map(([k,v])=><Label key={k} text={k} value={v}/>)}</div>}
 function App(){
 const[clients,setClients]=useState(load);
-const utilityRef=useRef(null);
+const utilityRef=useRef(null),notesRef=useRef(null),notesSectionRef=useRef(null);
+const [menuSearch,setMenuSearch]=useState(null);
 const followupRef=useRef(null),formEditorRef=useRef(null),allowEditorLeave=useRef(false);
 const[pendingLeave,setPendingLeave]=useState(null);
 const[formDirty,setFormDirty]=useState(false);
@@ -100,7 +104,7 @@ const changeClient=(id,fn)=>setClients(arr=>arr.map(c=>c.id===id?fn(c):c));
 const changeCase=(fn)=>changeClient(client.id,c=>({...c,cases:c.cases.map(r=>r.id===caseId?fn(r):r)}));
 const hasUnsavedProfile=()=>editing&&['name','phone','email','employment','status','program','address','unit','city','state','zip','needs'].some(k=>(profile[k]||'')!==(client[k]||''));
 const routeChanged=(nextScreen,nextClientId,nextCaseId)=>getRouteId(nextScreen,nextClientId,nextCaseId)!==getRouteId(screen,clientId,caseId);
-const confirmLeave=()=>{if(utilityRef.current&&!utilityRef.current.confirmLeave())return false;if(followupRef.current&&!followupRef.current.confirmLeave())return false;return !hasUnsavedProfile()||window.confirm('You have unsaved changes in the client profile. Leave this page and discard those changes?')};
+const confirmLeave=()=>{if(notesRef.current&&!notesRef.current.confirmLeave()){flash('Wait for the Case Notes export to finish.');return false;}if(utilityRef.current&&!utilityRef.current.confirmLeave())return false;if(followupRef.current&&!followupRef.current.confirmLeave())return false;return !hasUnsavedProfile()||window.confirm('You have unsaved changes in the client profile. Leave this page and discard those changes?')};
 const switchView=(nextScreen,nextClientId=clientId,nextCaseId=caseId)=>{
   const changed=routeChanged(nextScreen,nextClientId,nextCaseId);
   if(changed&&deferEditorLeave(()=>switchView(nextScreen,nextClientId,nextCaseId)))return false;
@@ -138,14 +142,40 @@ const backLabel=getRouteLabel(previous,previousClient,previousCase);
 const openClient=id=>switchView('Client Detail',id);
 const openCase=(c,id=client.id)=>switchView('Case Detail',id,c.id);
 const startProfile=()=>{setProfile({...client});setEditing(true)};
+const saveProfile=()=>{
+ if(!profile.name?.trim()){flash('Name is required');return;}
+ changeClient(client.id,c=>({...c,name:profile.name,phone:profile.phone,email:profile.email,employment:profile.employment,status:profile.status,program:profile.program,address:profile.address||'',unit:profile.unit||'',city:profile.city||'',state:profile.state||'',zip:profile.zip||'',needs:profile.needs||''}));
+ setEditing(false);flash('Profile saved locally');
+};
 const createEnrollment=()=>{if(!fields.program?.trim()){flash('Program is required');return}const sources=prefillSources(client.cases);const source=sources.find(c=>c.id===(fields.prefillSource??sources[0]?.id));const c=prefillCase({...makeCase(formChoice),createdAt:new Date().toISOString(),program:fields.program.trim(),trainingRequired:formChoice==='999'&&!!fields.trainingRequired},source);changeClient(client.id,x=>({...x,cases:[c,...x.cases]}));setModal('');openCase(c);flash('New Draft Case created')};
 const openFollowup=(index,record=current,id=client.id)=>setFollowSelection({clientId:id,caseId:record.id,index});
 const followClient=clients.find(c=>c.id===followSelection?.clientId);
 const followRecord=followClient?.cases.find(r=>r.id===followSelection?.caseId);
-const openSearchResults=value=>{if(switchView('Clients')){setQuery(value);setClientListFilter('All')}};
+const openSearchResults=value=>{if(deferEditorLeave(()=>openSearchResults(value)))return;if(switchView('Clients')){setQuery(value);setClientListFilter('All')}};
 const openExited=()=>switchView('Exited Cases');
 const pageTitle=screen==='Documents'?client.name+' · Documents':screen==='Client Detail'?client.name:screen==='Case Detail'?current?.form+' Case Detail':screen==='Form Editor'?current?.form+' Form Editor':screen;
 const casesForTable=(list)=> <div className="table-scroll"><table><thead><tr><th>Client</th><th>Form</th><th>App Date</th><th>App Number</th><th>Case Status</th><th>Action</th></tr></thead><tbody>{list.map(({c,r})=><tr key={c.id+r.id} onDoubleClick={()=>openCase(r,c.id)}><td>{c.name}</td><td>{r.form}</td><td>{r.applicationDate||'—'}</td><td>{r.applicationNumber||'—'}</td><td><span className="status">{getStatus(r)}</span></td><td><Button onClick={()=>openCase(r,c.id)}>Open</Button></td></tr>)}</tbody></table></div>;
+const onMenuAction=id=>{
+ switch(id){
+ case 'new-client':show('New Client');break;
+ case 'import':switchView('Client Import');break;
+ case 'import-history':switchView('Import History');break;
+ case 'save-profile':saveProfile();break;
+ case 'save-form':if(formEditorRef.current?.isBusy?.()){flash('Wait for the form export to finish.');break;}formEditorRef.current?.save();break;
+ case 'export-notes':if(notesSectionRef.current)notesSectionRef.current.open=true;notesRef.current?.exportPdf();break;
+ case 'storage':switchView('Data Storage');break;
+ case 'search':setMenuSearch(query);break;
+ case 'migration':switchView('Migration Review');break;
+ case 'staff-signatures':switchView('Staff Signatures');break;
+ case 'overview':switchView(current?'Case Detail':'Client Detail');break;
+ case 'notes':switchView('Case Notes');break;
+ case 'schedule':switchView('Case Schedule');break;
+ case 'history':switchView('Task History');break;
+ case 'documents':switchView('Documents and Forms');break;
+ case 'lock':window.dispatchEvent(new Event('cms-lock'));break;
+ }
+};
+const desktopContext={...menuContext(screen,{editing,hasClient:!!client,hasCase:!!current}),blocked:!!(modal||pendingLeave||followSelection||appointmentSelection||personalTaskSelection||homeActivity||wfcExport||menuSearch!==null)};
 return <div className="shell">
 <aside className={'sidebar '+(sidebarCollapsed?'collapsed':'')}>
 <div className="sidebar-title"><span className="logo">▦</span>{!sidebarCollapsed&&<h2>Career Advisor</h2>}<button title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} className="sidebar-toggle" onClick={()=>setSidebarCollapsed(v=>!v)}>{sidebarCollapsed?'»':'«'}</button></div>
@@ -155,6 +185,7 @@ return <div className="shell">
 {!sidebarCollapsed&&<p className="sidebar-foot">CLIENT MANAGEMENT SYSTEM</p>}
 </aside>
 <div className="work">
+<DesktopMenu context={desktopContext} onAction={onMenuAction}/>
 <main>
 <BreadcrumbNav screen={screen} client={client} record={current} onNavigate={navigateBreadcrumb} onBack={goBack} backLabel={backLabel}/>
 {!['Home','Client Detail','Enrolled Cases','Follow-ups','Exited Cases','Settings','Calendar','Follow-up Detail','Case Notes'].includes(screen)&&<header className="page-head"><div><h1>{pageTitle}</h1>{screen==='Case Detail'&&<p>Application #: {current?.applicationNumber||'Not assigned'}</p>}</div><div className="actions">{screen==='Client Detail'&&<><Button onClick={startProfile}>Edit Profile</Button><Button kind="primary" onClick={()=>show('New Enrollment')}>+ Start New Enrollment</Button></>}</div></header>}
@@ -166,23 +197,24 @@ return <div className="shell">
 
 {screen==='Clients'&&<Card title={clientListFilter==='Exited'?'Exited Clients':'All Clients'} action={<Button onClick={()=>switchView('Client Import')}>Import Clients</Button>}>{clients.filter(c=> (clientListFilter!=='Exited'||c.cases.some(r=>getStatus(r)==='Exited')) && (!query.trim()||(c.name+' '+c.id+' '+(c.phone||'')+' '+c.cases.map(r=>r.applicationNumber).join(' ')).toLowerCase().includes(query.toLowerCase()))).map(c=><div key={c.id} className="item" onClick={()=>openClient(c.id)}>{c.name} · {c.id}<span>Open →</span></div>)}</Card>}
 {screen==='Calendar'&&<CalendarPage onUpdateClients={setClients} clients={clients} personalTasks={personalTasks} onNewTask={date=>setPersonalTaskSelection({date})} onOpenTask={task=>setPersonalTaskSelection(task)} onNew={date=>setAppointmentSelection({date})} onOpen={(id,a)=>setAppointmentSelection({clientId:id,appointment:a})} onCase={openCase} onFollowup={task=>{if(switchView('Case Detail',task.clientId,task.record.id))openFollowup(Number(task.taskKey.slice(9)),task.record,task.clientId)}}/>}
-{screen==='Client Import'&&<ClientImport ref={utilityRef} clients={clients} onClose={()=>{utilityRef.current=null;goBack()}} onCommit={next=>{localStorage.setItem(STORE,JSON.stringify(next));setClients(next)}}/>}
+{['Client Import','Import History'].includes(screen)&&<ClientImport key={screen} initialTab={screen==='Import History'?'history':'import'} ref={utilityRef} clients={clients} onClose={()=>{utilityRef.current=null;goBack()}} onCommit={next=>{localStorage.setItem(STORE,JSON.stringify(next));setClients(next)}}/>}
+{screen==='Migration Review'&&<HistoryMigration fullPage clients={clients} onUpdate={setClients} onClose={goBack} onCase={openCase}/>}
+{screen==='Staff Signatures'&&<ClientFiles key="shared-staff" staffOnly fullPage client={{id:'staff',docs:[],cases:[]}} onUpdate={()=>{}}/>}
+{screen==='Data Storage'&&<Card title="Data Storage"><p>Records and preferences are saved in this browser. Uploaded demo files are stored separately in this browser's file storage.</p><p>This preview cannot select a desktop folder or open the original encrypted library. Clearing site data can remove records and files from this browser.</p><p>GitHub version snapshots save code, not client records or uploaded files. Desktop library backup and recovery are not connected.</p><Button onClick={goBack}>Back</Button></Card>}
+{screen==='Documents and Forms'&&<Card title={client.name+' · Documents and Forms'}><Button onClick={()=>switchView('Documents')}>Open Documents & Signatures</Button><Button onClick={()=>switchView('Document History')}>Document Review & History</Button>{client.cases.map(r=><div className="item" key={r.id}><span>{r.form} · {r.applicationNumber||'Draft Case'}</span><Button onClick={()=>switchView('Form Editor',client.id,r.id)}>Open Form</Button><Button onClick={()=>switchView('Form History',client.id,r.id)}>Version History</Button><Button onClick={()=>switchView('Signed Copies',client.id,r.id)}>Signed Copies</Button></div>)}</Card>}
+{screen==='Case Schedule'&&current&&<CaseTaskSchedule expanded onHistory={()=>switchView('Task History')} onChange={changeCase} clients={clients} clientId={client.id} record={current} onSchedule={(task,date)=>{const updated=rescheduleWorkday(clients,task,date);changeClient(task.clientId,c=>({...c,cases:c.cases.map(r=>r.id===task.record.id?updated:r)}))}}/>}
 {screen==='Settings'&&<><Card title="Data Import" action={<Button onClick={()=>switchView('Client Import')}>Import Clients</Button>}/><AccountSettings/><HomepageSettings value={homeSettings} onChange={setHomeSettings} onGoHome={()=>switchView('Home')}/></>}
 {screen==='Document History'&&<DocumentHistory ref={utilityRef} key={client.id} client={client} onUpdate={next=>changeClient(client.id,()=>next)} onBack={()=>switchView('Documents')}/>}
 {screen==='Documents'&&<><Button onClick={()=>switchView('Document History')}>Review &amp; History</Button><button className="client-button" onClick={()=>switchView('Client Detail')}>Back to client profile</button><ClientFiles key={client.id} fullPage client={client} onUpdate={nextClient=>{const next=clients.map(c=>c.id===nextClient.id?nextClient:c);localStorage.setItem(STORE,JSON.stringify(next));setClients(next)}}/></>}
 {screen==='Record Details'&&<RecordDetails ref={utilityRef} key={client.id} client={client} clients={clients} onUpdate={next=>changeClient(client.id,()=>next)} onBack={()=>switchView('Client Detail')}/>}
-{screen==='Client Detail'&&<ClientProfile key={client.id} client={client} editing={editing} profile={profile} onProfileChange={setProfile} onEdit={startProfile} onCancel={()=>setEditing(false)} onSave={()=>{
- if(!profile.name?.trim()){flash('Name is required');return;}
- changeClient(client.id,c=>({...c,name:profile.name,phone:profile.phone,email:profile.email,employment:profile.employment,status:profile.status,program:profile.program,address:profile.address||'',unit:profile.unit||'',city:profile.city||'',state:profile.state||'',zip:profile.zip||'',needs:profile.needs||''}));
- setEditing(false);flash('Profile saved locally');
-}} onRecordDetails={()=>switchView('Record Details')} onViewDocuments={()=>switchView('Documents')} onNewCase={()=>show('New Enrollment')} onOpenCase={record=>openCase(record)} onExportJson={r=>exportWfc(client,r)} onUpdateClient={nextClient=>{const next=clients.map(c=>c.id===nextClient.id?nextClient:c);localStorage.setItem(STORE,JSON.stringify(next));setClients(next)}} onAddVisit={()=>show('Visit Note')}
+{screen==='Client Detail'&&<ClientProfile key={client.id} client={client} editing={editing} profile={profile} onProfileChange={setProfile} onEdit={startProfile} onCancel={()=>setEditing(false)} onSave={saveProfile} onRecordDetails={()=>switchView('Record Details')} onViewDocuments={()=>switchView('Documents')} onNewCase={()=>show('New Enrollment')} onOpenCase={record=>openCase(record)} onExportJson={r=>exportWfc(client,r)} onUpdateClient={nextClient=>{const next=clients.map(c=>c.id===nextClient.id?nextClient:c);localStorage.setItem(STORE,JSON.stringify(next));setClients(next)}} onAddVisit={()=>show('Visit Note')}
  onEditVisit={index=>{show('Visit Note');setFields({...client.visits[index],visitIndex:index})}}
  onDeleteVisit={index=>{if(window.confirm('Delete this visit note?'))changeClient(client.id,c=>({...c,visits:c.visits.filter((_,i)=>i!==index)}))}}
  onNewAppointment={()=>setAppointmentSelection({clientId:client.id})} onOpenAppointment={a=>setAppointmentSelection({clientId:client.id,appointment:a})}/>}
 
 {screen==='Case Detail'&&current&&<><div className="action-line"><Button onClick={()=>exportWfc(client,current)}>Export WFC JSON</Button></div><CaseSummary key={current.id} client={client} record={current} onChange={changeCase}/>
 <details className="case-section"><summary>Enrollment Form</summary><Card title="Enrollment Form"><Button onClick={()=>switchView('Form Editor')}>Open / Edit Form</Button><Button onClick={()=>switchView('Form History')}>Version History</Button><Button onClick={()=>switchView('Signed Copies')}>Signed Copies</Button></Card></details>
-<details className="case-section"><summary>Formal Case Notes</summary><Button onClick={()=>switchView('Note Drafting')}>Draft from Activity</Button><Button onClick={()=>switchView('Note Management')}>Move Note to Another Case</Button><CaseNotes embedded key={current.id} client={client} record={current} onChange={changeCase}/></details><details className="case-section"><summary>Case Attachments</summary><CaseAttachments key={current.id} client={client} record={current} onChange={changeCase}/></details>
+<details ref={notesSectionRef} className="case-section"><summary>Formal Case Notes</summary><Button onClick={()=>switchView('Note Drafting')}>Draft from Activity</Button><Button onClick={()=>switchView('Note Management')}>Move Note to Another Case</Button><CaseNotes ref={notesRef} embedded key={current.id} client={client} record={current} onChange={changeCase}/></details><details className="case-section"><summary>Case Attachments</summary><CaseAttachments key={current.id} client={client} record={current} onChange={changeCase}/></details>
 <ActivityExit key={current.id} record={current} onChange={changeCase} openExitRequest={exitRequest?.caseId===current.id?exitRequest.token:null} onExitRequestHandled={()=>setExitRequest(null)}/>
 <WorkflowPanel key={current.id} record={current} clients={clients} clientId={client.id} onChange={changeCase}/><CaseTaskSchedule onHistory={()=>switchView('Task History')} onChange={changeCase} clients={clients} clientId={client.id} record={current} onSchedule={(task,date)=>{const updated=rescheduleWorkday(clients,task,date);changeClient(task.clientId,c=>({...c,cases:c.cases.map(r=>r.id===task.record.id?updated:r)}))}}/>
 <FollowupRecords record={current} onOpen={index=>openFollowup(index)}/></>}
@@ -193,10 +225,10 @@ return <div className="shell">
 {screen==='Form History'&&current&&<FormHistory key={current.id} record={current} onChange={changeCase} onEditor={()=>switchView('Form Editor')}/>}
 {screen==='Form Editor'&&current&&<FormSignatures key={current.id} client={client} record={current} onChange={changeCase} onManage={()=>openClient(client.id)}/>}
 {screen==='Form Editor'&&current&&(['201','501'].includes(current.form)?<Original201Editor ref={formEditorRef} key={current.id} record={current} client={client} onDirtyChange={setFormDirty} onSave={next=>{changeCase(()=>saveFormSnapshot(next,current));flash('Form saved')}}/>:<Original999Editor ref={formEditorRef} key={current.id} record={current} client={client} onDirtyChange={setFormDirty} onSave={next=>{changeCase(()=>saveFormSnapshot(next,current));flash('999 form saved')}}/>)}
-{screen==='Case Notes'&&current&&<CaseNotes key={current.id} client={client} record={current} onChange={changeCase} onBack={()=>switchView('Case Detail')}/>}
+{screen==='Case Notes'&&current&&<CaseNotes ref={notesRef} key={current.id} client={client} record={current} onChange={changeCase} onBack={()=>switchView('Case Detail')}/>}
 {screen==='Follow-up Detail'&&followSelection?.fullPage&&followRecord&&<FollowupPanel ref={followupRef} fullPage key={followSelection.clientId+followSelection.caseId+followSelection.index} client={followClient} record={followRecord} index={followSelection.index} onClose={()=>{setFollowSelection(null);goBack()}} onChange={fn=>changeClient(followSelection.clientId,c=>({...c,cases:c.cases.map(r=>r.id===followSelection.caseId?fn(r):r)}))}/>}
 </main></div>
-}
+{menuSearch!==null&&<div className="backdrop"><section className="dialog" role="dialog" aria-modal="true" aria-label="Search applicants"><h2>Search Applicants</h2><form onSubmit={e=>{e.preventDefault();const value=menuSearch;setMenuSearch(null);openSearchResults(value)}}><label className="input">Name, client ID, phone or Application Number<input autoFocus value={menuSearch} onChange={e=>setMenuSearch(e.target.value)}/></label><div className="right"><Button onClick={()=>setMenuSearch(null)}>Cancel</Button><button className="btn primary" type="submit">Search</button></div></form></section></div>}
 {modal&&<div className="backdrop" onClick={()=>setModal('')}><div className="dialog" onClick={e=>e.stopPropagation()}><div className="modal-head"><h2>{({ 'New Enrollment':'Start New Enrollment','Add Follow-up':'Record Follow-up','Client File':'Upload Client Document'})[modal]||modal}</h2><Button onClick={()=>setModal('')}>✕</Button></div>
 {modal==='New Enrollment'&&<><p>Select the form type for a new independent Draft Case.</p><label className="choice"><input type="radio" checked={formChoice==='201'} onChange={()=>setFormChoice('201')}/> 201 — WIOA Adult</label><label className="choice"><input type="radio" checked={formChoice==='999'} onChange={()=>setFormChoice('999')}/> 999 — General Fund</label><label className="choice"><input type="radio" checked={formChoice==='501'} onChange={()=>setFormChoice('501')}/> 501 — WIOA Dislocated Worker</label><Input label="Program (required)" value={fields.program} onChange={v=>setFields(f=>({...f,program:v}))} placeholder="e.g. NJC / IHSS, HCA, Hospitality"/><label className="input">Prefill from an existing Case<select value={fields.prefillSource??prefillSources(client.cases)[0]?.id??''} onChange={e=>setFields(f=>({...f,prefillSource:e.target.value}))}><option value="">Do not copy previous answers</option>{prefillSources(client.cases).map(c=><option key={c.id} value={c.id}>{c.form} · {c.applicationDate||c.createdAt?.slice(0,10)||'Undated'} · {c.applicationNumber||c.id}</option>)}</select></label><p>Copied answers are suggestions for CA review. Dates, signatures, application numbers and attachments are not copied. Cross-form prefill currently includes mapped common answers.</p>{formChoice==='999'&&<label className="choice"><input type="checkbox" checked={!!fields.trainingRequired} onChange={e=>setFields(f=>({...f,trainingRequired:e.target.checked}))}/> Needs training supplement</label>}<div className="right"><Button onClick={()=>setModal('')}>Cancel</Button><Button kind="primary" disabled={!fields.program?.trim()} onClick={createEnrollment}>Create Draft</Button></div></>}
 {modal==='Case Summary'&&<><Input label="Application Date" value={fields.applicationDate} onChange={v=>setFields(x=>({...x,applicationDate:v}))}/><Input label="Application Number" value={fields.applicationNumber} onChange={v=>setFields(x=>({...x,applicationNumber:v}))}/><Input label="Enrollment Date" value={fields.enrollmentDate} onChange={v=>setFields(x=>({...x,enrollmentDate:v}))}/><Button kind="primary" onClick={()=>{changeCase(c=>({...c,...fields}));setModal('')}}>Save Changes</Button></>}

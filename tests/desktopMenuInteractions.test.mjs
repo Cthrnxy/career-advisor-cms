@@ -1,0 +1,25 @@
+import {build} from 'esbuild';import {unlink} from 'node:fs/promises';import React from 'react';import {create,act} from 'react-test-renderer';import assert from 'node:assert/strict';
+const path=`tests/.desktop-menu-${process.pid}.mjs`;
+await build({stdin:{contents:"export {default as Menu} from './src/features/desktopMenu/DesktopMenu.jsx';export {default as App} from './src/App.jsx';",resolveDir:process.cwd(),loader:'jsx'},bundle:true,platform:'node',format:'esm',outfile:path,loader:{'.css':'empty'},external:['react','react-dom'],plugins:[{name:'pdf-test-boundary',setup(b){b.onResolve({filter:/^pdfjs-dist/},a=>({path:a.path,namespace:'testpdf'}));b.onLoad({filter:/.*/,namespace:'testpdf'},a=>({contents:a.path.includes('worker')?'export default "worker"':'export const GlobalWorkerOptions={};export function getDocument(){throw Error("PDF canvas is outside this menu test")}'}));}}]});
+const {Menu,App}=await import(new URL(`./.desktop-menu-${process.pid}.mjs`,import.meta.url));await unlink(path);
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.document=new EventTarget();globalThis.window=new EventTarget();window.confirm=()=>false;
+const store=new Map();globalThis.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>{store.set(k,v)},removeItem:k=>{store.delete(k)}};
+const text=n=>typeof n==='string'?n:(n?.children||[]).map(text).join('');let app,calls=[];
+const button=name=>app.root.findAllByType('button').find(n=>text(n)===name);
+const trigger=name=>app.root.findAllByProps({role:'menuitem'}).find(n=>n.props['aria-haspopup']==='menu'&&text(n)===name);
+const entry=prefix=>app.root.findAllByProps({role:'menuitem'}).find(n=>!n.props['aria-haspopup']&&text(n).startsWith(prefix));
+await act(()=>{app=create(React.createElement(Menu,{context:{},onAction:id=>calls.push(id)}))});
+await act(()=>trigger('File').props.onClick());assert.equal(trigger('File').props['aria-expanded'],true);assert.equal(entry('Save applicant').props['aria-disabled'],true);
+await act(()=>entry('Save applicant').props.onClick());assert.equal(calls.length,0);
+await act(()=>entry('New applicant').props.onClick());assert.deepEqual(calls,['new-client']);assert.equal(app.root.findAllByProps({role:'menu'}).length,0);
+await act(()=>trigger('Batch').props.onClick());await act(()=>trigger('Navigate').props.onPointerEnter());assert.equal(app.root.findByProps({role:'menu'}).props['aria-label'],'Navigate');
+await act(()=>app.root.findByProps({role:'menu'}).props.onKeyDown({key:'Escape',preventDefault(){}}));assert.equal(app.root.findAllByProps({role:'menu'}).length,0);
+await act(()=>trigger('File').props.onClick());await act(()=>document.dispatchEvent(new Event('pointerdown')));assert.equal(app.root.findAllByProps({role:'menu'}).length,0);await act(()=>app.unmount());
+// Actual App routes: searching, import history, shared signatures and session lock.
+await act(()=>{app=create(React.createElement(App))});assert.equal(app.root.findAllByProps({role:'menubar'}).length,1);
+await act(()=>trigger('Navigate').props.onClick());await act(()=>entry('Search applicants').props.onClick());let dialog=app.root.findByProps({'aria-label':'Search applicants'});
+await act(()=>dialog.findByType('input').props.onChange({target:{value:'NoSuchDemoClient'}}));await act(()=>dialog.findByType('form').props.onSubmit({preventDefault(){}}));assert.equal(app.root.findAllByProps({'aria-label':'Search applicants'}).length,0);assert.equal(app.root.findAllByProps({className:'item'}).length,0);
+await act(()=>trigger('Navigate').props.onClick());await act(()=>entry('Library import activity').props.onClick());assert.match(text(app.root),/No import batches recorded/);
+await act(()=>trigger('Navigate').props.onClick());await act(()=>entry('Shared staff signatures').props.onClick());assert.match(text(app.root),/CA Signature · Shared/);assert.doesNotMatch(text(app.root),/Documents on File/);
+let locked=0;window.addEventListener('cms-lock',()=>locked++);await act(()=>trigger('Encrypted library').props.onClick());await act(()=>entry('Lock app').props.onClick());assert.equal(locked,1);
+await act(()=>app.unmount());console.log('PASS: original desktop menu interactions, disabled actions, dismissal, actual App navigation, shared signatures and lock action');

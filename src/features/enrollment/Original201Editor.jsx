@@ -35,7 +35,7 @@ const Original201Editor=forwardRef(function Original201Editor({record,client,onS
  useEffect(()=>{const warn=e=>{if(dirty){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty]);
  useEffect(()=>{let current=true;const timer=setTimeout(()=>{fillOriginal201(values,record).then(data=>{if(current)setBytes(data)}).catch(e=>{if(current){setBytes(null);setNotice('PDF preview: '+e.message)}})},350);return()=>{current=false;clearTimeout(timer)}},[values,signatureVersion]);
  const save=()=>{const fields={...record.fields,original201:draft,reviewed201:reviewed,profile201:baseline};onSave({...record,fields,applicationDate:draft.p3w5||record.applicationDate||''});setSaved(JSON.stringify({draft,reviewed,baseline}));onDirtyChange?.(false);setNotice('Draft saved.');};
- useImperativeHandle(ref,()=>({isDirty:()=>dirty,save,discard:()=>{const old=JSON.parse(saved);setDraft(old.draft);setReviewed(old.reviewed);setBaseline(old.baseline);onDirtyChange?.(false)}}));
+ useImperativeHandle(ref,()=>({isDirty:()=>dirty,isBusy:()=>busy,save,discard:()=>{const old=JSON.parse(saved);setDraft(old.draft);setReviewed(old.reviewed);setBaseline(old.baseline);onDirtyChange?.(false)}}));
  const go=number=>{setPage(number);localStorage.setItem('case-page-'+record.id,String(number))};
  const setValue=(field,value)=>{setDraft(v=>updateOriginal(v,field,value));setReviewed({});};
  const jump=issue=>{go(issue.page);setTimeout(()=>document.getElementById('original-'+issue.key)?.focus(),0)};
