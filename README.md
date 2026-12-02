@@ -28,3 +28,7 @@ Vercel (Vite framework, `npm run build`, output `dist`). GitHub integration can 
 [CA CRM · UI V1 — before original integration](https://github.com/Cthrnxy/career-advisor-cms/tree/snapshot/ui-v1-before-original-integration-2026-12-01) preserves commit `08d50e7`. Continue development on `ui-redesign`; do not edit the snapshot branch. This is a source-code checkpoint, not a client-data backup.
 
 See [feature port status](docs/FEATURE_PORT_STATUS.md) for the separate-page feature mapping and remaining gaps.
+
+## Version history
+
+See [更新日志 / Changelog](CHANGELOG.md) for UI V1.1 changes, validation and remaining gaps.
