@@ -1,3 +1,91 @@
+## 2026-12-03 — 网页第 32 版同步至 GitHub / Web V32
+
+### Case 页面与独立窗口
+- Case 标题固定为 30px，状态位于右侧；标题下方依次为 Overview、Enroll、Activity、Exit、Follow-up、Case Note。
+- Overview 包含 Application Number、签名和 Case 文件；文件从 Profile 选入后保留独立副本。
+- 从 Profile、Case 列表打开 Case 或创建 Enrollment Draft 时使用独立窗口，主窗口保留当前页面；重复打开同一 Case 会聚焦已有窗口。
+- 独立窗口不显示主应用侧栏。已保存的数据在同一浏览器、同一站点的窗口间同步。
+
+### 填表与 PDF
+- 填表目录位于左侧；填写区和 PDF 预览分别滚动，预览按可用宽度适配。窄窗口下 PDF 位于填写区下方，目录仍在左侧。
+- 201/501/999 检查仅在字段、审核确认和目录标红，原因位于对应字段旁；移除独立检查结果列表，保留原有校验和导出限制。
+- Exit 使用原版 EV PDF，Follow-up 保留原有字段和 PDF；未签名的 EV 草稿不计入有效证据。
+- Case Note 独立分栏采用左侧编辑、右侧原版 PDF，保留审核、导出、历史版本和草稿操作。
+
+### 应用导航
+- 顶部应用菜单迁移至 Settings → Application Tools；尚未接入的功能继续禁用并说明原因。
+- Calendar 不再自动收起侧栏，保留用户手动选择的展开/收起状态。
+- Homepage 卡片布局保持不变。
+
+### 验证与范围
+- 同步来源：Sites 第 32 版，源提交 `198a72d688ef9910ec475447a88b4c74e9c0ef90`。
+- 验证：142 项测试通过，生产构建通过；实际浏览器弹窗尺寸及布局尚未完成视觉验收。
+- 本次为网页版更新，未同步 Windows EXE；演示登录不是后台账号保护。数据仍为浏览器本地存储，并非跨设备/多用户数据库；同字段并发修改采用后保存覆盖。
+- 预览：https://career-advisor-ui-preview.sipheyy.chatgpt.site
+
+## 2026-12-03 — Inline form checks
+
+- Remove the separate form issue list for 201/501/999. Highlight affected fields, review confirmations and contents entries in red; show explanations alongside fields.
+- Preserve validation and export blocking. An invalid export enables inline highlights. Collapsed contents retain page numbers and error highlights.
+
+## 2026-12-03 — Stable Case title and left contents rail
+
+- Keep the Case heading at 30px across all Case tabs. Use the full independent window width so the form contents rail stays at the left, with fields and PDF beside it.
+- Keep contents vertical and on the left at narrow widths; stack the PDF beneath fields in the right column. Preserve manual contents collapse.
+
+## 2026-12-03 — Keep sidebar state in Calendar
+
+- Remove automatic sidebar collapse when entering Calendar. Navigation now preserves the current expanded/collapsed state; manual toggle remains available.
+
+## 2026-12-03 — Case Note workspace
+
+- Add Case Note after Follow-up. Move formal notes out of Activity into the dedicated tab, retaining drafting, review, history and PDF export.
+- Show note controls on the left and the original PDF template on the right; exported or historical PDFs replace the blank preview. Preserve export review requirements.
+
+## 2026-12-03 — Case title above navigation
+
+- Place the Case title and status before the section navigation. Keep enrollment More actions alongside status using normal layout to avoid overlap.
+
+## 2026-12-03 — Overview includes signatures and documents
+
+- Move Case signature selections and Case documents into Overview beneath the compact summary. Remove their separate navigation tabs. Preserve independent Case copies and existing actions.
+
+## 2026-12-03 — Case documents tab
+
+- Add Documents alongside Signatures in the independent Case window. Reuse original Case attachment selection, upload and package export; Profile copies remain independent.
+
+## 2026-12-03 — Settings tools and independent enrollment windows
+
+- Move all application menu groups into collapsible Application Tools in Settings. Preserve disabled/unconnected actions and their explanations; remove the global top menu.
+- All regular Case open actions, including enrollment lists and newly created Drafts, use independent Case windows. Main window keeps its page. Detached windows omit app sidebar/menu and share saved browser-local data.
+- Reclaim the former menu height for form workspaces; preserve homepage cards and existing Case section tabs.
+
+## 2026-12-02 — Independent Case windows and fixed form workspace
+
+- Profile Case clicks request a separate named browser window; parent remains on Profile. Repeat clicks focus the existing window without resetting drafts. The opener relationship is severed; no parent-close dependency is used.
+- Detached Case routes use stable client/Case IDs, hide the app sidebar/menu/breadcrumbs, and show client/form in the window title. Missing records show an unavailable state. Existing demo sign-in applies independently in each window.
+- Shared browser-local records refresh on storage events/focus. Writes merge only changed fields/ID-keyed records against the latest saved snapshot, preserving unrelated Profile/Case edits and avoiding resurrection of removed Cases. This is same-browser demo synchronization, not multi-user server synchronization; simultaneous edits to the same field remain last-save-wins.
+- Enroll/Exit/Follow-up fill available window height on desktop, with independent field/PDF scrolling. PDF default scale fits the preview width; zoom remains relative to that fit. Secondary enrollment actions and attachments move behind More. Narrow screens stack panes.
+- Overview edits now participate in navigation/unload draft guards. Homepage layout and Windows EXE unchanged.
+- Validation: 142 tests pass, including actual App component detached routing, popup reuse, independent state and interleaved saves. Production build passes. Browser inspection reached the demo login page; popup geometry and visual scrolling remain unverified in the browser.
+
+## 2026-12-02 — Case top navigation and Overview
+
+- Move Case navigation to the top of the content area: Overview, Enroll, Activity, Exit, Follow-up, Signatures.
+- Open cases on Overview, showing Application Number and its existing CA edit flow. Remove the client/ID subtitle from Overview.
+- Use client name + form number + Application as the page title, with status aligned at the right and no subtitle.
+- Move existing signature selection into its own visible section; enrollment editor keeps its original layout.
+- Homepage and Windows EXE unchanged.
+
+## 2026-12-02 — Case workspace navigation
+
+- Compact Case Summary renamed Overview, with six key fields and inline edit action.
+- Case workspace uses exactly Enroll, Activity, Exit, Follow-up navigation. Enroll opens the existing 201/501/999 editor in place; existing tools remain inside their relevant section.
+- Exit uses the original Employment and Education Verification PDF, editable fields, live preview, draft persistence and PDF export. Unsigned exports cannot satisfy enrollment or Exit evidence.
+- Follow-up retains round selection, evidence, contact attempts and history with its verification fields and live PDF alongside. Saving an embedded round does not disable subsequent unsaved-change protection.
+- Original enrollment/Exit/Follow-up completion rules and homepage layout preserved. Windows EXE not changed in this iteration.
+- Verification: production build; 136 existing/model tests plus workspace interaction test. Browser visual verification unavailable in this environment.
+
 # 更新日志 / Changelog
 
 ## UI V1.2 · 原版顶部菜单 — 2026-12-01

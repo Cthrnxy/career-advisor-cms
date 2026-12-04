@@ -1,0 +1,8 @@
+import React from 'react';import {create,act} from 'react-test-renderer';import assert from 'node:assert/strict';
+import useSharedClients from '../src/features/workspace/useSharedClients.js';
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.window=new EventTarget();let data=null;globalThis.localStorage={getItem:()=>data,setItem:(k,v)=>{data=v}};const seed=[{id:'c',name:'Old',cases:[{id:'r',form:'201'}]}];let first,second;
+function View({which}){const [clients,setClients]=useSharedClients('test',()=>JSON.parse(data)||structuredClone(seed));if(which===1)first={clients,setClients};else second={clients,setClients};return React.createElement('p',null,clients[0].name)}
+let a,b;await act(()=>{a=create(React.createElement(View,{which:1}));b=create(React.createElement(View,{which:2}))});
+await act(()=>first.setClients(arr=>arr.map(c=>({...c,name:'Profile update'}))));await act(()=>second.setClients(arr=>arr.map(c=>({...c,cases:c.cases.map(r=>({...r,applicationNumber:'GOV-1'}))}))));assert.equal(JSON.parse(data)[0].name,'Profile update');assert.equal(JSON.parse(data)[0].cases[0].applicationNumber,'GOV-1');
+await act(()=>window.dispatchEvent(new Event('focus')));assert.equal(first.clients[0].cases[0].applicationNumber,'GOV-1');assert.equal(second.clients[0].name,'Profile update');
+await act(()=>a.unmount());await act(()=>second.setClients(arr=>arr.map(c=>({...c,cases:c.cases.map(r=>({...r,evFields:{p1w2:'Employer'}}))}))));assert.equal(JSON.parse(data)[0].cases[0].evFields.p1w2,'Employer');await act(()=>b.unmount());console.log('PASS: independent state, interleaved saves, focus sync, save after parent unmount');

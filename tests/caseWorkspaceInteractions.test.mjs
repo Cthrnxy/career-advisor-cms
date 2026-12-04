@@ -1,0 +1,15 @@
+import {build} from 'esbuild';import {unlink} from 'node:fs/promises';import React from 'react';import {create,act} from 'react-test-renderer';import assert from 'node:assert/strict';
+const path=`tests/.case-workspace-${process.pid}.mjs`;
+await build({stdin:{contents:"export {default as Exit} from './src/features/case/ExitWorkspace.jsx';export {default as Follow} from './src/features/followup/FollowupPanel.jsx';",resolveDir:process.cwd(),loader:'jsx'},bundle:true,platform:'node',format:'esm',outfile:path,external:['react','react-dom'],plugins:[{name:'canvas-preview',setup(build){build.onLoad({filter:/SupportPdfPreview\.jsx$/},()=>({contents:'export default function Preview(){return null}',loader:'js'}))}}]});
+const {Exit,Follow}=await import(new URL(`./.case-workspace-${process.pid}.mjs`,import.meta.url));await unlink(path);
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.window=new EventTarget();window.confirm=()=>false;
+const text=n=>typeof n==='string'?n:(n.children||[]).map(text).join('');let app,record={id:'r',form:'999',followups:[],attachments:[]};const ref=React.createRef();
+const button=label=>app.root.findAllByType('button').find(n=>text(n)===label),input=label=>app.root.findAllByType('label').find(n=>text(n)===label).findByType('input');
+const exitProps=()=>({ref,client:{name:'Synthetic'},record,onChange:fn=>{record=fn(record);app.update(React.createElement(Exit,exitProps()))}});
+await act(()=>{app=create(React.createElement(Exit,exitProps()))});assert.equal(input('Participant Name').props.value,'Synthetic');
+await act(()=>input('Employer / Educational Institution').props.onChange({target:{value:'Test Employer'}}));assert.equal(ref.current.confirmLeave(),false);
+await act(()=>input('Health/fringe benefits — Yes').props.onChange({target:{checked:true}}));await act(()=>input('Health/fringe benefits — No').props.onChange({target:{checked:true}}));assert.equal(input('Health/fringe benefits — Yes').props.checked,false);
+await act(()=>button('Save Draft').props.onClick());assert.equal(record.evFields.p1w2,'Test Employer');assert.equal(ref.current.confirmLeave(),true);assert.equal(record.exit,undefined);await act(()=>app.unmount());
+let saved=0;const followProps=()=>({ref,fullPage:true,workspace:true,index:0,client:{name:'Synthetic'},record,onClose:()=>saved++,onChange:fn=>{record=fn(record);app.update(React.createElement(Follow,followProps()))}});
+await act(()=>{app=create(React.createElement(Follow,followProps()))});assert.ok(button('Hide Verification Form'));await act(()=>input('Employer Name').props.onChange({target:{value:'Follow Employer'}}));assert.equal(ref.current.confirmLeave(),false);await act(()=>button('Save Follow-up').props.onClick());assert.equal(saved,1);assert.equal(ref.current.confirmLeave(),true);await act(()=>input('Employer Name').props.onChange({target:{value:'Unsaved correction'}}));assert.equal(ref.current.confirmLeave(),false);assert.equal(record.followups[0].verificationFields.p1w10,'Follow Employer');await act(()=>app.unmount());
+console.log('PASS: EV prefill, exclusive fields, guarded draft saving; embedded Follow-up retains guards after save');

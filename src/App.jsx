@@ -1,4 +1,7 @@
-import DesktopMenu from './features/desktopMenu/DesktopMenu.jsx';
+import useSharedClients from './features/workspace/useSharedClients.js';
+import {caseWindowUrl,readWorkspaceRoute} from './features/workspace/clientSync.js';
+import {getCaseStatus} from './caseWorkflow.js';
+import ApplicationTools from './features/settings/ApplicationTools.jsx';
 import {menuContext} from './features/desktopMenu/menuModel.js';
 import HistoryMigration from './features/calendar/HistoryMigration.jsx';
 import RecordDetails from './features/client/RecordDetails.jsx';
@@ -24,6 +27,7 @@ import {fileStore} from './features/documents/fileStore.js';
 import {validateFile} from './features/documents/documentModel.js';
 import React,{useEffect,useState,useRef} from 'react';
 import CaseAttachments from './features/case/CaseAttachments.jsx';
+import ExitWorkspace from './features/case/ExitWorkspace.jsx';
 import CaseSummary from './features/case/CaseSummary.jsx';
 import CalendarPage from './features/calendar/CalendarPage.jsx';
 import EventEditor from './features/calendar/EventEditor.jsx';
@@ -55,7 +59,11 @@ function Label({text,value}){return <div className="label-value"><span>{text}</s
 function Input({label,value,onChange,type='text',placeholder=''}){return <label className="input"><span>{label}</span><input type={type} value={value||''} onChange={e=>onChange(e.target.value)} onInput={type==='date'?e=>onChange(e.currentTarget.value):undefined} placeholder={placeholder}/></label>}
 function FormRows({items}){return <div className="field-grid">{items.map(([k,v])=><Label key={k} text={k} value={v}/>)}</div>}
 function App(){
-const[clients,setClients]=useState(load);
+const[clients,setClients]=useSharedClients(STORE,load);
+const [workspaceRoute]=useState(()=>readWorkspaceRoute(window.location.search));
+const detached=workspaceRoute.detached;
+const caseWindows=useRef(new Map());
+const[caseAttachmentsOpen,setCaseAttachmentsOpen]=useState(false);
 const utilityRef=useRef(null),notesRef=useRef(null),notesSectionRef=useRef(null);
 const [menuSearch,setMenuSearch]=useState(null);
 const followupRef=useRef(null),formEditorRef=useRef(null),allowEditorLeave=useRef(false);
@@ -64,9 +72,11 @@ const[formDirty,setFormDirty]=useState(false);
 const deferEditorLeave=run=>{if(!allowEditorLeave.current&&formEditorRef.current?.isDirty()){setPendingLeave({run});return true}return false};
 const[showAllActivities,setShowAllActivities]=useState(false);
 const[homeSettings,setHomeSettings]=useState(loadHomeSettings);
-const[screen,setScreen]=useState('Home');
-const[clientId,setClientId]=useState('CL-1024');
-const[caseId,setCaseId]=useState('case-201');
+const[screen,setScreen]=useState(()=>workspaceRoute.detached?'Case Detail':workspaceRoute.clientId?'Client Detail':'Home');
+const[caseTab,setCaseTab]=useState('overview');
+const[caseRound,setCaseRound]=useState(0);
+const[clientId,setClientId]=useState(()=>workspaceRoute.clientId||'CL-1024');
+const[caseId,setCaseId]=useState(()=>workspaceRoute.caseId||'case-201');
 useEffect(()=>setShowAllActivities(false),[caseId]);
 const[query,setQuery]=useState('');
 const[clientListFilter,setClientListFilter]=useState('All');
@@ -89,8 +99,7 @@ const[appointmentSelection,setAppointmentSelection]=useState(null);
 const[personalTaskSelection,setPersonalTaskSelection]=useState(null);
 const[personalTasks,setPersonalTasks]=useState(()=>{try{const saved=JSON.parse(localStorage.getItem('career-advisor-personal-tasks-v1'));return Array.isArray(saved)?saved:[]}catch{return []}});
 useEffect(()=>localStorage.setItem('career-advisor-personal-tasks-v1',JSON.stringify(personalTasks)),[personalTasks]);
-useEffect(()=>{if(screen==='Calendar')setSidebarCollapsed(true)},[screen]);
-useEffect(()=>localStorage.setItem(STORE,JSON.stringify(clients)),[clients]);
+
 useEffect(()=>{try{localStorage.setItem(HOME_SETTINGS_STORE,JSON.stringify(homeSettings))}catch{}},[homeSettings]);
 const client=clients.find(c=>c.id===clientId)||clients[0];
 const current=client.cases.find(c=>c.id===caseId);
@@ -139,8 +148,10 @@ const previous=routeHistory.at(-1);
 const previousClient=clients.find(c=>c.id===previous?.clientId);
 const previousCase=previousClient?.cases.find(c=>c.id===previous?.caseId);
 const backLabel=getRouteLabel(previous,previousClient,previousCase);
-const openClient=id=>switchView('Client Detail',id);
-const openCase=(c,id=client.id)=>switchView('Case Detail',id,c.id);
+const openClient=id=>{if(detached){const url=new URL(window.location.href);url.search='';url.searchParams.set('client',id);window.open(url.href,'_blank','noopener');return}switchView('Client Detail',id)};
+const openCaseWindow=(record,id=client.id)=>{const url=caseWindowUrl(window.location,id,record.id),name='cms-case-'+encodeURIComponent(id+'-'+record.id);let win=caseWindows.current.get(name);try{if(win&&!win.closed){win.focus();return}win=window.open('',name,'popup=yes,width=1440,height=960,resizable=yes,scrollbars=yes');if(!win){flash('Your browser blocked the Case window. Allow pop-ups for this site and try again.');return}caseWindows.current.set(name,win);if(win.location.href!==url){win.opener=null;win.location.replace(url)}win.focus()}catch{flash('Unable to open this Case window. Please allow pop-ups for this site.')}};
+const openCase=(c,id=client.id)=>openCaseWindow(c,id);
+const selectCaseTab=tab=>{if(deferEditorLeave(()=>selectCaseTab(tab))||!confirmLeave())return;setCaseTab(tab);if(screen==='Form Editor')setScreen('Case Detail')};
 const startProfile=()=>{setProfile({...client});setEditing(true)};
 const saveProfile=()=>{
  if(!profile.name?.trim()){flash('Name is required');return;}
@@ -153,7 +164,8 @@ const followClient=clients.find(c=>c.id===followSelection?.clientId);
 const followRecord=followClient?.cases.find(r=>r.id===followSelection?.caseId);
 const openSearchResults=value=>{if(deferEditorLeave(()=>openSearchResults(value)))return;if(switchView('Clients')){setQuery(value);setClientListFilter('All')}};
 const openExited=()=>switchView('Exited Cases');
-const pageTitle=screen==='Documents'?client.name+' · Documents':screen==='Client Detail'?client.name:screen==='Case Detail'?current?.form+' Case Detail':screen==='Form Editor'?current?.form+' Form Editor':screen;
+useEffect(()=>{if(detached)document.title=current?client.name+' · '+current.form+' Application':'Case unavailable';},[detached,client.name,current?.form]);
+const pageTitle=screen==='Documents'?client.name+' · Documents':screen==='Client Detail'?client.name:['Case Detail','Form Editor'].includes(screen)?client.name+' · '+current?.form+' Application':screen;
 const casesForTable=(list)=> <div className="table-scroll"><table><thead><tr><th>Client</th><th>Form</th><th>App Date</th><th>App Number</th><th>Case Status</th><th>Action</th></tr></thead><tbody>{list.map(({c,r})=><tr key={c.id+r.id} onDoubleClick={()=>openCase(r,c.id)}><td>{c.name}</td><td>{r.form}</td><td>{r.applicationDate||'—'}</td><td>{r.applicationNumber||'—'}</td><td><span className="status">{getStatus(r)}</span></td><td><Button onClick={()=>openCase(r,c.id)}>Open</Button></td></tr>)}</tbody></table></div>;
 const onMenuAction=id=>{
  switch(id){
@@ -176,55 +188,64 @@ const onMenuAction=id=>{
  }
 };
 const desktopContext={...menuContext(screen,{editing,hasClient:!!client,hasCase:!!current}),blocked:!!(modal||pendingLeave||followSelection||appointmentSelection||personalTaskSelection||homeActivity||wfcExport||menuSearch!==null)};
-return <div className="shell">
-<aside className={'sidebar '+(sidebarCollapsed?'collapsed':'')}>
+if(detached&&(!clients.some(c=>c.id===workspaceRoute.clientId)||!current))return <main><h1>Case unavailable</h1><p>This Case no longer exists in this browser. Open it again from the client profile.</p></main>;
+return <div className={'shell'+(detached?' detached-case':'')}>
+{!detached&&<aside className={'sidebar '+(sidebarCollapsed?'collapsed':'')}>
 <div className="sidebar-title"><span className="logo">▦</span>{!sidebarCollapsed&&<h2>Career Advisor</h2>}<button title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} className="sidebar-toggle" onClick={()=>setSidebarCollapsed(v=>!v)}>{sidebarCollapsed?'»':'«'}</button></div>
 {!sidebarCollapsed&&<small>WORKSPACE</small>}
 {[['⌂','Home'],['▤','Enroll Clients'],['♙','Clients'],['▦','Calendar'],['⚙','Settings']].map(([icon,name])=><button key={name} title={name} className={'nav '+(screen===name?'selected':'')} onClick={()=>{if(switchView(name)&&name==='Clients'){setQuery('');setClientListFilter('All')}}}><span className="nav-icon">{icon}</span>{!sidebarCollapsed&&<span>{name}</span>}</button>)}
 <button title="Add New Client" className="nav outline" onClick={()=>show('New Client')}><span className="nav-icon">＋</span>{!sidebarCollapsed&&<span>Add New Client</span>}</button>
 {!sidebarCollapsed&&<p className="sidebar-foot">CLIENT MANAGEMENT SYSTEM</p>}
-</aside>
+</aside>}
 <div className="work">
-<DesktopMenu context={desktopContext} onAction={onMenuAction}/>
-<main>
-<BreadcrumbNav screen={screen} client={client} record={current} onNavigate={navigateBreadcrumb} onBack={goBack} backLabel={backLabel}/>
-{!['Home','Client Detail','Enrolled Cases','Follow-ups','Exited Cases','Settings','Calendar','Follow-up Detail','Case Notes'].includes(screen)&&<header className="page-head"><div><h1>{pageTitle}</h1>{screen==='Case Detail'&&<p>Application #: {current?.applicationNumber||'Not assigned'}</p>}</div><div className="actions">{screen==='Client Detail'&&<><Button onClick={startProfile}>Edit Profile</Button><Button kind="primary" onClick={()=>show('New Enrollment')}>+ Start New Enrollment</Button></>}</div></header>}
+
+<main className={(['Case Detail','Form Editor'].includes(screen)?'case-workspace-main ':'')+(detached?'detached-case-main ':'')+(['Case Detail','Form Editor'].includes(screen)&&['enroll','exit','followup','notes'].includes(screen==='Form Editor'?'enroll':caseTab)?'case-form-main':'')}>
+{!detached&&<BreadcrumbNav screen={screen} client={client} record={current} onNavigate={navigateBreadcrumb} onBack={goBack} backLabel={backLabel}/>}
+{!['Home','Client Detail','Enrolled Cases','Follow-ups','Exited Cases','Settings','Calendar','Follow-up Detail','Case Notes'].includes(screen)&&<header className="page-head"><div><h1>{pageTitle}</h1></div><div className="actions">{['Case Detail','Form Editor'].includes(screen)&&current&&<span className="status">{getCaseStatus(current)}</span>}{['Case Detail','Form Editor'].includes(screen)&&current&&(screen==='Form Editor'||caseTab==='enroll')&&<details className="case-more"><summary>More</summary><div><Button onClick={()=>switchView('Form History')}>Version History</Button><Button onClick={()=>switchView('Signed Copies')}>Signed Copies</Button><Button onClick={()=>exportWfc(client,current)}>Export WFC JSON</Button><Button onClick={()=>setCaseAttachmentsOpen(true)}>Case Attachments</Button></div></details>}{screen==='Client Detail'&&<><Button onClick={startProfile}>Edit Profile</Button><Button kind="primary" onClick={()=>show('New Enrollment')}>+ Start New Enrollment</Button></>}</div></header>}
+{['Case Detail','Form Editor'].includes(screen)&&current&&<nav className="case-workflow-nav" aria-label="Case sections">{[['overview','Overview'],['enroll','Enroll'],['activity','Activity'],['exit','Exit'],['followup','Follow-up'],['notes','Case Note']].map(([id,label])=><button key={id} className={(screen==='Form Editor'?'enroll':caseTab)===id?'active':''} aria-current={(screen==='Form Editor'?'enroll':caseTab)===id?'page':undefined} onClick={()=>selectCaseTab(id)}>{label}</button>)}</nav>}
 {wfcExport&&<WfcExportDialog {...wfcExport} onClose={()=>setWfcExport(null)}/>}
-{screen==='Home'&&<HomeDashboard clients={clients} onOpenClient={openClient} onOpenCase={openCase} onSearch={openSearchResults} onAddClient={()=>show('New Client')} onReady={()=>{if(switchView('Enroll Clients'))setQuery('')}} onExited={openExited} onEnrolled={()=>switchView('Enrolled Cases')} onFollowups={()=>switchView('Follow-ups')} onOpenFollowup={(r,id,index)=>openFollowup(index,r,id)} onOpenTaskFollowup={(r,id,index)=>{if(switchView('Follow-up Detail',id,r.id))setFollowSelection({clientId:id,caseId:r.id,index,fullPage:true})}} onOpenAppointment={(id,a)=>setAppointmentSelection({clientId:id,appointment:a})} onCalendar={()=>switchView('Calendar')} homeSettings={homeSettings} onActivity={task=>setHomeActivity({clientId:task.clientId,caseId:task.record.id,taskKey:task.taskKey})} onExit={task=>{if(switchView('Case Detail',task.clientId,task.record.id))setExitRequest({caseId:task.record.id,token:Date.now()})}} onCustomize={()=>switchView('Settings')}/>}
+{screen==='Home'&&<HomeDashboard clients={clients} onOpenClient={openClient} onOpenCase={openCase} onSearch={openSearchResults} onAddClient={()=>show('New Client')} onReady={()=>{if(switchView('Enroll Clients'))setQuery('')}} onExited={openExited} onEnrolled={()=>switchView('Enrolled Cases')} onFollowups={()=>switchView('Follow-ups')} onOpenFollowup={(r,id,index)=>openFollowup(index,r,id)} onOpenTaskFollowup={(r,id,index)=>{if(switchView('Follow-up Detail',id,r.id))setFollowSelection({clientId:id,caseId:r.id,index,fullPage:true})}} onOpenAppointment={(id,a)=>setAppointmentSelection({clientId:id,appointment:a})} onCalendar={()=>switchView('Calendar')} homeSettings={homeSettings} onActivity={task=>setHomeActivity({clientId:task.clientId,caseId:task.record.id,taskKey:task.taskKey})} onExit={task=>{if(switchView('Case Detail',task.clientId,task.record.id)){setCaseTab('exit');setExitRequest({caseId:task.record.id,token:Date.now()})}}} onCustomize={()=>switchView('Settings')}/>}
 {['Enrolled Cases','Follow-ups','Exited Cases'].includes(screen)&&<CaseList mode={screen} clients={clients} onOpenFollowup={(r,id,index)=>openFollowup(index,r,id)} onOpenCase={openCase} onHome={()=>switchView('Home')}/>}
 
 {screen==='Enroll Clients'&&<><Card title={'Ready for Enroll — Clients ('+ready.length+')'}>{ready.length?ready.map(c=><button key={c.id} className="ready-client-row" onClick={()=>openClient(c.id)}><span>{c.name}</span><span>›</span></button>):<p className="muted">No clients currently marked Ready for Enroll.</p>}</Card></>}
 
 {screen==='Clients'&&<Card title={clientListFilter==='Exited'?'Exited Clients':'All Clients'} action={<Button onClick={()=>switchView('Client Import')}>Import Clients</Button>}>{clients.filter(c=> (clientListFilter!=='Exited'||c.cases.some(r=>getStatus(r)==='Exited')) && (!query.trim()||(c.name+' '+c.id+' '+(c.phone||'')+' '+c.cases.map(r=>r.applicationNumber).join(' ')).toLowerCase().includes(query.toLowerCase()))).map(c=><div key={c.id} className="item" onClick={()=>openClient(c.id)}>{c.name} · {c.id}<span>Open →</span></div>)}</Card>}
 {screen==='Calendar'&&<CalendarPage onUpdateClients={setClients} clients={clients} personalTasks={personalTasks} onNewTask={date=>setPersonalTaskSelection({date})} onOpenTask={task=>setPersonalTaskSelection(task)} onNew={date=>setAppointmentSelection({date})} onOpen={(id,a)=>setAppointmentSelection({clientId:id,appointment:a})} onCase={openCase} onFollowup={task=>{if(switchView('Case Detail',task.clientId,task.record.id))openFollowup(Number(task.taskKey.slice(9)),task.record,task.clientId)}}/>}
-{['Client Import','Import History'].includes(screen)&&<ClientImport key={screen} initialTab={screen==='Import History'?'history':'import'} ref={utilityRef} clients={clients} onClose={()=>{utilityRef.current=null;goBack()}} onCommit={next=>{localStorage.setItem(STORE,JSON.stringify(next));setClients(next)}}/>}
+{['Client Import','Import History'].includes(screen)&&<ClientImport key={screen} initialTab={screen==='Import History'?'history':'import'} ref={utilityRef} clients={clients} onClose={()=>{utilityRef.current=null;goBack()}} onCommit={next=>{setClients(next)}}/>}
 {screen==='Migration Review'&&<HistoryMigration fullPage clients={clients} onUpdate={setClients} onClose={goBack} onCase={openCase}/>}
 {screen==='Staff Signatures'&&<ClientFiles key="shared-staff" staffOnly fullPage client={{id:'staff',docs:[],cases:[]}} onUpdate={()=>{}}/>}
 {screen==='Data Storage'&&<Card title="Data Storage"><p>Records and preferences are saved in this browser. Uploaded demo files are stored separately in this browser's file storage.</p><p>This preview cannot select a desktop folder or open the original encrypted library. Clearing site data can remove records and files from this browser.</p><p>GitHub version snapshots save code, not client records or uploaded files. Desktop library backup and recovery are not connected.</p><Button onClick={goBack}>Back</Button></Card>}
 {screen==='Documents and Forms'&&<Card title={client.name+' · Documents and Forms'}><Button onClick={()=>switchView('Documents')}>Open Documents & Signatures</Button><Button onClick={()=>switchView('Document History')}>Document Review & History</Button>{client.cases.map(r=><div className="item" key={r.id}><span>{r.form} · {r.applicationNumber||'Draft Case'}</span><Button onClick={()=>switchView('Form Editor',client.id,r.id)}>Open Form</Button><Button onClick={()=>switchView('Form History',client.id,r.id)}>Version History</Button><Button onClick={()=>switchView('Signed Copies',client.id,r.id)}>Signed Copies</Button></div>)}</Card>}
 {screen==='Case Schedule'&&current&&<CaseTaskSchedule expanded onHistory={()=>switchView('Task History')} onChange={changeCase} clients={clients} clientId={client.id} record={current} onSchedule={(task,date)=>{const updated=rescheduleWorkday(clients,task,date);changeClient(task.clientId,c=>({...c,cases:c.cases.map(r=>r.id===task.record.id?updated:r)}))}}/>}
-{screen==='Settings'&&<><Card title="Data Import" action={<Button onClick={()=>switchView('Client Import')}>Import Clients</Button>}/><AccountSettings/><HomepageSettings value={homeSettings} onChange={setHomeSettings} onGoHome={()=>switchView('Home')}/></>}
+{screen==='Settings'&&<><ApplicationTools context={desktopContext} onAction={onMenuAction}/><Card title="Data Import" action={<Button onClick={()=>switchView('Client Import')}>Import Clients</Button>}/><AccountSettings/><HomepageSettings value={homeSettings} onChange={setHomeSettings} onGoHome={()=>switchView('Home')}/></>}
 {screen==='Document History'&&<DocumentHistory ref={utilityRef} key={client.id} client={client} onUpdate={next=>changeClient(client.id,()=>next)} onBack={()=>switchView('Documents')}/>}
-{screen==='Documents'&&<><Button onClick={()=>switchView('Document History')}>Review &amp; History</Button><button className="client-button" onClick={()=>switchView('Client Detail')}>Back to client profile</button><ClientFiles key={client.id} fullPage client={client} onUpdate={nextClient=>{const next=clients.map(c=>c.id===nextClient.id?nextClient:c);localStorage.setItem(STORE,JSON.stringify(next));setClients(next)}}/></>}
+{screen==='Documents'&&<><Button onClick={()=>switchView('Document History')}>Review &amp; History</Button><button className="client-button" onClick={()=>switchView('Client Detail')}>Back to client profile</button><ClientFiles key={client.id} fullPage client={client} onUpdate={nextClient=>{const next=clients.map(c=>c.id===nextClient.id?nextClient:c);setClients(next)}}/></>}
 {screen==='Record Details'&&<RecordDetails ref={utilityRef} key={client.id} client={client} clients={clients} onUpdate={next=>changeClient(client.id,()=>next)} onBack={()=>switchView('Client Detail')}/>}
-{screen==='Client Detail'&&<ClientProfile key={client.id} client={client} editing={editing} profile={profile} onProfileChange={setProfile} onEdit={startProfile} onCancel={()=>setEditing(false)} onSave={saveProfile} onRecordDetails={()=>switchView('Record Details')} onViewDocuments={()=>switchView('Documents')} onNewCase={()=>show('New Enrollment')} onOpenCase={record=>openCase(record)} onExportJson={r=>exportWfc(client,r)} onUpdateClient={nextClient=>{const next=clients.map(c=>c.id===nextClient.id?nextClient:c);localStorage.setItem(STORE,JSON.stringify(next));setClients(next)}} onAddVisit={()=>show('Visit Note')}
+{screen==='Client Detail'&&<ClientProfile key={client.id} client={client} editing={editing} profile={profile} onProfileChange={setProfile} onEdit={startProfile} onCancel={()=>setEditing(false)} onSave={saveProfile} onRecordDetails={()=>switchView('Record Details')} onViewDocuments={()=>switchView('Documents')} onNewCase={()=>show('New Enrollment')} onOpenCase={openCaseWindow} onExportJson={r=>exportWfc(client,r)} onUpdateClient={nextClient=>{const next=clients.map(c=>c.id===nextClient.id?nextClient:c);setClients(next)}} onAddVisit={()=>show('Visit Note')}
  onEditVisit={index=>{show('Visit Note');setFields({...client.visits[index],visitIndex:index})}}
  onDeleteVisit={index=>{if(window.confirm('Delete this visit note?'))changeClient(client.id,c=>({...c,visits:c.visits.filter((_,i)=>i!==index)}))}}
  onNewAppointment={()=>setAppointmentSelection({clientId:client.id})} onOpenAppointment={a=>setAppointmentSelection({clientId:client.id,appointment:a})}/>}
 
-{screen==='Case Detail'&&current&&<><div className="action-line"><Button onClick={()=>exportWfc(client,current)}>Export WFC JSON</Button></div><CaseSummary key={current.id} client={client} record={current} onChange={changeCase}/>
-<details className="case-section"><summary>Enrollment Form</summary><Card title="Enrollment Form"><Button onClick={()=>switchView('Form Editor')}>Open / Edit Form</Button><Button onClick={()=>switchView('Form History')}>Version History</Button><Button onClick={()=>switchView('Signed Copies')}>Signed Copies</Button></Card></details>
-<details ref={notesSectionRef} className="case-section"><summary>Formal Case Notes</summary><Button onClick={()=>switchView('Note Drafting')}>Draft from Activity</Button><Button onClick={()=>switchView('Note Management')}>Move Note to Another Case</Button><CaseNotes ref={notesRef} embedded key={current.id} client={client} record={current} onChange={changeCase}/></details><details className="case-section"><summary>Case Attachments</summary><CaseAttachments key={current.id} client={client} record={current} onChange={changeCase}/></details>
-<ActivityExit key={current.id} record={current} onChange={changeCase} openExitRequest={exitRequest?.caseId===current.id?exitRequest.token:null} onExitRequestHandled={()=>setExitRequest(null)}/>
-<WorkflowPanel key={current.id} record={current} clients={clients} clientId={client.id} onChange={changeCase}/><CaseTaskSchedule onHistory={()=>switchView('Task History')} onChange={changeCase} clients={clients} clientId={client.id} record={current} onSchedule={(task,date)=>{const updated=rescheduleWorkday(clients,task,date);changeClient(task.clientId,c=>({...c,cases:c.cases.map(r=>r.id===task.record.id?updated:r)}))}}/>
-<FollowupRecords record={current} onOpen={index=>openFollowup(index)}/></>}
+{['Case Detail','Form Editor'].includes(screen)&&current&&<>
+{screen==='Case Detail'&&caseTab==='overview'&&<><CaseSummary ref={utilityRef} key={current.id} client={client} record={current} onChange={changeCase}/><FormSignatures standalone key={'signatures-'+current.id} client={client} record={current} onChange={changeCase} onManage={()=>openClient(client.id)}/><Card title="Case Documents"><CaseAttachments key={'documents-'+current.id} client={client} record={current} onChange={changeCase}/></Card></>}
+
+{(screen==='Form Editor'||caseTab==='enroll')&&<>
+
+{['201','501'].includes(current.form)?<Original201Editor ref={formEditorRef} key={current.id} record={current} client={client} onDirtyChange={setFormDirty} onSave={next=>{changeCase(()=>saveFormSnapshot(next,current));flash('Form saved')}}/>:<Original999Editor ref={formEditorRef} key={current.id} record={current} client={client} onDirtyChange={setFormDirty} onSave={next=>{changeCase(()=>saveFormSnapshot(next,current));flash('999 form saved')}}/>}
+
+</>}
+{screen==='Case Detail'&&caseTab==='activity'&&<><ActivityExit mode="activity" record={current} onChange={changeCase}/><WorkflowPanel key={current.id} record={current} clients={clients} clientId={client.id} onChange={changeCase}/><CaseTaskSchedule onHistory={()=>switchView('Task History')} onChange={changeCase} clients={clients} clientId={client.id} record={current} onSchedule={(task,date)=>{const updated=rescheduleWorkday(clients,task,date);changeClient(task.clientId,c=>({...c,cases:c.cases.map(r=>r.id===task.record.id?updated:r)}))}}/></>}
+{screen==='Case Detail'&&caseTab==='notes'&&<><div className="action-line case-note-actions"><Button onClick={()=>switchView('Note Drafting')}>Draft from Activity</Button><Button onClick={()=>switchView('Note Management')}>Move Note to Another Case</Button></div><CaseNotes ref={notesRef} embedded workspace key={current.id} client={client} record={current} onChange={changeCase}/></>}
+{screen==='Case Detail'&&caseTab==='exit'&&<ExitWorkspace ref={utilityRef} key={current.id} client={client} record={current} onChange={changeCase} openExitRequest={exitRequest?.caseId===current.id?exitRequest.token:null} onExitRequestHandled={()=>setExitRequest(null)}/>}
+{screen==='Case Detail'&&caseTab==='followup'&&<><FollowupRecords expanded record={current} onOpen={index=>{if(confirmLeave())setCaseRound(index)}}/><FollowupPanel ref={followupRef} fullPage workspace key={current.id+':'+caseRound} client={client} record={current} index={caseRound} onChange={changeCase} onClose={()=>flash('Follow-up saved')}/></>}
+</>}
+{caseAttachmentsOpen&&current&&<div className="backdrop"><section className="dialog case-attachments-dialog" role="dialog" aria-modal="true" aria-label="Case Attachments"><div className="modal-head"><h2>Case Attachments</h2><Button onClick={()=>setCaseAttachmentsOpen(false)}>Close</Button></div><CaseAttachments key={current.id} client={client} record={current} onChange={changeCase}/></section></div>}
+{detached&&!['Case Detail','Form Editor'].includes(screen)&&<Button onClick={()=>switchView('Case Detail')}>Back to Case</Button>}
 {screen==='Task History'&&current&&<TaskHistory record={current} onChange={changeCase} onBack={()=>switchView('Case Detail')}/>}
 {screen==='Note Drafting'&&current&&<NoteDrafting ref={utilityRef} key={current.id} record={current} onChange={changeCase} onBack={()=>switchView('Case Detail')}/>}
 {screen==='Note Management'&&current&&<NoteManagement key={current.id} client={client} record={current} onUpdate={next=>changeClient(client.id,()=>next)} onBack={()=>switchView('Case Detail')}/>}
 {screen==='Signed Copies'&&current&&<SignedCopies ref={utilityRef} key={current.id} record={current} onChange={changeCase} onBack={()=>switchView('Case Detail')}/>}
 {screen==='Form History'&&current&&<FormHistory key={current.id} record={current} onChange={changeCase} onEditor={()=>switchView('Form Editor')}/>}
-{screen==='Form Editor'&&current&&<FormSignatures key={current.id} client={client} record={current} onChange={changeCase} onManage={()=>openClient(client.id)}/>}
-{screen==='Form Editor'&&current&&(['201','501'].includes(current.form)?<Original201Editor ref={formEditorRef} key={current.id} record={current} client={client} onDirtyChange={setFormDirty} onSave={next=>{changeCase(()=>saveFormSnapshot(next,current));flash('Form saved')}}/>:<Original999Editor ref={formEditorRef} key={current.id} record={current} client={client} onDirtyChange={setFormDirty} onSave={next=>{changeCase(()=>saveFormSnapshot(next,current));flash('999 form saved')}}/>)}
 {screen==='Case Notes'&&current&&<CaseNotes ref={notesRef} key={current.id} client={client} record={current} onChange={changeCase} onBack={()=>switchView('Case Detail')}/>}
 {screen==='Follow-up Detail'&&followSelection?.fullPage&&followRecord&&<FollowupPanel ref={followupRef} fullPage key={followSelection.clientId+followSelection.caseId+followSelection.index} client={followClient} record={followRecord} index={followSelection.index} onClose={()=>{setFollowSelection(null);goBack()}} onChange={fn=>changeClient(followSelection.clientId,c=>({...c,cases:c.cases.map(r=>r.id===followSelection.caseId?fn(r):r)}))}/>}
 </main></div>

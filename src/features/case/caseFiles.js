@@ -15,7 +15,7 @@ export function evidenceValues(files=[]){
 export const caseFileKey=file=>file.id||file.blobKey||file.name;
 export function assignedCaseFile(record,role){
  const key=record.evidenceAssignments?.[role];
- return key?(record.attachments||[]).find(file=>caseFileKey(file)===key&&file.blobKey):undefined;
+ return key?(record.attachments||[]).find(file=>caseFileKey(file)===key&&file.blobKey&&!file.unsignedDraft):undefined;
 }
 export function caseReadiness(record){
  const missing=[];

@@ -38,7 +38,7 @@ export function editActivity(record,index,activity){
  return next;
 }
 export const exitFileKey=file=>file.id||file.blobKey||file.name;
-export function exitEvidence(record){return [...(record.attachments||[]),record.signatureFiles?.['Employer Signature']].filter(f=>f?.blobKey);}
+export function exitEvidence(record){return [...(record.attachments||[]),record.signatureFiles?.['Employer Signature']].filter(f=>f?.blobKey&&!f.unsignedDraft);}
 export function saveExitRecord(record,draft,complete=false,now=new Date().toISOString()){
  if(!complete)return {...record,exitDraft:{...draft}};
  if(!record.enrolled)throw Error('Enroll this Case before completing Exit.');

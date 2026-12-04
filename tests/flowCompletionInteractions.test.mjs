@@ -1,6 +1,6 @@
 import {build} from 'esbuild';import {unlink} from 'node:fs/promises';import React from 'react';import {create,act} from 'react-test-renderer';import assert from 'node:assert/strict';
 const path=`tests/.flow-completion-${process.pid}.mjs`;
-await build({stdin:{contents:"export {default as Followup} from './src/features/followup/FollowupPanel.jsx'; export {default as History} from './src/features/calendar/HistoryMigration.jsx';",resolveDir:process.cwd(),loader:'jsx'},bundle:true,platform:'node',format:'esm',outfile:path,external:['react','react-dom']});
+await build({stdin:{contents:"export {default as Followup} from './src/features/followup/FollowupPanel.jsx'; export {default as History} from './src/features/calendar/HistoryMigration.jsx';",resolveDir:process.cwd(),loader:'jsx'},bundle:true,platform:'node',format:'esm',outfile:path,external:['react','react-dom'],plugins:[{name:'canvas-preview',setup(build){build.onLoad({filter:/SupportPdfPreview\.jsx$/},()=>({contents:'export default function Preview(){return null}',loader:'js'}))}}]});
 const {Followup,History}=await import(new URL(`./.flow-completion-${process.pid}.mjs`,import.meta.url));await unlink(path);
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.window=new EventTarget();let confirms=0,accept=false;window.confirm=()=>{confirms++;return accept};
 const text=n=>typeof n==='string'?n:(n.children||[]).map(text).join('');

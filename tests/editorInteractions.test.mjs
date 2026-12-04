@@ -25,7 +25,7 @@ await change('original-p1w1','Discard This');await act(()=>ref.current.discard()
 client={...client,name:'Updated Profile'};await act(()=>app.update(React.createElement(Editor,props())));
 assert.equal(app.root.findByProps({id:'original-p1w1'}).props.value,'Second Edit');
 await click('Review changes');await click('Update selected fields');assert.equal(app.root.findByProps({id:'original-p1w1'}).props.value,'Updated Profile');assert.equal(ref.current.isDirty(),true);
-await click('Check Form');assert.ok(app.root.findAllByProps({className:'ef-review-issue'}).length>0);
+await click('Check Form');assert.equal(app.root.findAllByProps({'aria-label':'Form issues'}).length,0);assert.ok(app.root.findAll(n=>n.type==='button'&&String(n.props.className).includes('ef-page')&&String(n.props.className).includes('has-issue')).length>0);assert.ok(app.root.findAllByProps({'aria-invalid':true}).length>0);await click('Cancel Check');assert.equal(app.root.findAllByProps({'aria-invalid':true}).length,0);await click('Check Form');
 await click('Export for Enroll');assert.equal(savedRecord.exportedAt,undefined);
 await click('Next');assert.equal(storage.get('case-page-interaction-test'),'2');
 await act(()=>app.unmount());
